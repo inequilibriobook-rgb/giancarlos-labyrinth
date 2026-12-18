@@ -1,0 +1,32 @@
+{
+  "name": "Giancarlo's Labyrinth – Demo di settembre",
+  "short_name": "Labirinto Settembre",
+  "description": "30 labirinti di settembre, in due livelli di difficoltà.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF4E4",
+  "theme_color": "#FAF4E4",
+  "icons": [
+    {
+      "src": "../app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

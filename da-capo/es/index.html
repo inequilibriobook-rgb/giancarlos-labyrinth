@@ -2670,6 +2670,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
   }
   function open(i) {
     if (vittoriaInCorso) return;
+    malaPi = -1;
     if (!Number.isInteger(i) || i < 0 || i >= PAGES.length) return;
     matitoneFatto = false; matitone2Fatto = false;
     if (fest) { fest = null; $('bar').style.visibility = ''; $('cardGo').textContent = "¡Entendido, a jugar!"; musUmore('relax'); }
@@ -2694,7 +2695,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
     zainoCard(P); $('card').classList.add('show'); $('cardRead').scrollTop = 0;
     if (P.nastri && !window.__senzaPuntate) avviaFest(P.q || 1, false, null, i);   /* domenica a nastri: si apre direttamente il super premio (il dito automatico gioca il foglio di ripasso sotto) */
   }
-  function restart() { if (vittoriaInCorso) return; if (PAGES[pi].penna && stack.length > 1 && !won && !auto) rifatti++; if (auto) { clearInterval(auto); auto = null; $('auto').textContent = '▶'; } bump = null; if (won) { t0 = 0; sveglia = null; attUsati = {}; } sbagli = {}; hinted = false; abbaiato = false; abbaiN = 0; ultimoHint = ''; canc = 0; lungPrima = 1; inCalo = false; mossaT = performance.now(); sgridato = false; igorDetto = false; macchia = macchia2 = scarab = null; gommaViaFino = 0; stack = [stack[0]]; drawn = 0; won = false; hintCell = -1; boom = []; if (PAGES[pi].parti && (parte || cat)) { parte = 0; cat = null; caricaParte(); } hud(); note(''); $('win').classList.remove('show'); }
+  function restart() { if (vittoriaInCorso) return; if (PAGES[pi].penna && stack.length > 1 && !won && !auto) rifatti++; if (auto) { clearInterval(auto); auto = null; $('auto').textContent = '▶'; } bump = null; if (won) { t0 = 0; sveglia = null; attUsati = {}; malaPi = -1; } sbagli = {}; hinted = false; abbaiato = false; abbaiN = 0; ultimoHint = ''; canc = 0; lungPrima = 1; inCalo = false; mossaT = performance.now(); sgridato = false; igorDetto = false; macchia = macchia2 = scarab = null; gommaViaFino = 0; stack = [stack[0]]; drawn = 0; won = false; hintCell = -1; boom = []; if (PAGES[pi].parti && (parte || cat)) { parte = 0; cat = null; caricaParte(); } hud(); note(''); $('win').classList.remove('show'); }
   let layoutCompatto = false;
   function layout() {
     const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2.5, window.devicePixelRatio || 1);   /* oltre 2,5 non si vede la differenza ma il telefono lavora molto di più */ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -2958,7 +2959,7 @@ function note(t, bad, ms, parlante) {
   /* ===== MALASPINA (Igor 22/12): la compagna di banco di Cecilia, da aprile. Cecilia colpisce chi resta fermo, lei chi corre senza guardare */
   const BIGLIETTI = [["Ve por aquí, es el camino correcto.", "Ve por aqui, es el camino correcto.", "«aquí» lleva tilde"], ["Por allí está cerrado: pasa por aquí.", "Por allí está serrado: pasa por aquí.", "se escribe «cerrado»"], ["En la escuela lo saben todos: es por aquí.", "En la escuela lo saven todos: es por aquí.", "se escribe «saben»"], ["Lo he mirado yo: gira aquí.", "Lo e mirado yo: gira aquí.", "«he» lleva hache"], ["Aunque no lo creas, la salida es por aquí.", "Aunque no lo creas, la zalida es por aquí.", "se escribe «salida»"]], BIGLIETTI_DURI = [["¿Cuál es el camino? Este.", "¿Cual es el camino? Este.", "aquí «cuál» lleva tilde"], ["Un paso más y luego por aquí.", "Un paso mas y luego por aquí.", "aquí «más» lleva tilde"], ["El otro camino no tiene nada que ver: ven aquí.", "El otro camino no tiene nada que haber: ven aquí.", "se dice «nada que ver»"], ["Si hicieras como digo, irías por aquí.", "Si harías como digo, irías por aquí.", "se dice «si hicieras»"], ["A ver si me crees: es por aquí.", "Haber si me crees: es por aquí.", "aquí se escribe «a ver»"], ["Fíate, sé el camino: es este.", "Fíate, se el camino: es este.", "aquí «sé» lleva tilde"]];
   const MESE_MALASPINA = 8, MALA_AVVISO = 1500, MALA_TOLLERANZA = 700, MALA_SPIA = 0.1;   /* la spia si sorteggia a ogni passo avanti di chi corre, mai a matita ferma (Codex 22/12) */
-  let mala = null, malaS = null, malaFatti = 0, malaOra = 0, malaMosse = [], malaFoglio = '', malaUlt = -1, malaForza = '';
+  let mala = null, malaS = null, malaFatti = 0, malaOra = 0, malaMosse = [], malaFoglio = '', malaPi = -1, malaUlt = -1, malaForza = '';
   const malaQui = () => { const P = PAGES[pi]; return EDIZIONE_PRIMO_ANNO && (P.q || 0) >= MESE_MALASPINA && !(P.compito && P.penna) && !P.nastri && !fest && (puntateViste.includes(108) || !!window.__senzaPuntate); };
   const facciaMala = n => { const k = 'malaspina-' + n; return window.__IMG && window.__IMG[k] ? k : 'malaspina'; };   /* finché le altre pose non ci sono, vale quella di sempre */
   function malaDice(t, ms, img) { notaPersona(t, ms); const n = $('note'); n.insertAdjacentHTML('afterbegin', '<img class="nf" src="' + U(img) + '" alt="">'); n.classList.add('conIgor'); }
@@ -2972,7 +2973,8 @@ function note(t, bad, ms, parlante) {
     mala = { tipo: 'biglietto', falso, d: scelto[0], c: scelto[1], t0: performance.now(), perche: elenco[i][2] };
     notaPersona(frase("«{testo}» Firmado: Igor", {testo: elenco[i][falso ? 1 : 0]}), 14000); $('note').insertAdjacentHTML('afterbegin', '<span class="biglietto" aria-hidden="true">✉</span>'); try { SFX.preso(); } catch (e) { /* ok */ } return true; }
   function malaspina(S, now) {
-    const foglio = pi + ':' + parte; if (foglio !== malaFoglio || !S.t) { if (foglio !== malaFoglio || malaS !== S) { mala = null; malaFatti = 0; malaMosse = []; malaOra = 0; } malaFoglio = foglio; malaS = S; return; }
+    const foglio = pi + ':' + parte; if (foglio !== malaFoglio || !S.t) { if (foglio !== malaFoglio || malaS !== S) { mala = null; malaMosse = []; } if (malaPi !== pi) { malaPi = pi; malaFatti = 0; malaOra = 0; }   /* il limite vale per tutto il foglio: annullare i passi o cambiare parte non lo azzera (Codex 22/12) */
+      malaFoglio = foglio; malaS = S; return; }
     if (won || auto || !malaQui()) { mala = null; malaS = S; return; } if (pausaDa !== null) { if (mala) mala.ult = 0; return; }
     const mosso = S !== malaS, avanti = mosso && !!malaS && S.t > malaS.t; if (mosso) { if (avanti) malaMosse.push(now); malaMosse = malaMosse.filter(t => now - t < 3000); }
     if (mala && mala.tipo === 'biglietto') {

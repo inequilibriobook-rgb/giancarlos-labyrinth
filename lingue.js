@@ -1,0 +1,53 @@
+/* Giancarlo's Labyrinth — scelta della lingua (22/12/2026). File a parte: il gioco non cambia. Vale per il sito e per l'app senza rete.
+   - «Automatico» (di partenza): la lingua del telefono; se non è fra le sei, RIPIEGO.
+   - Scelta a mano: resta in memoria (chiave labirinto-lingua, fuori dalle chiavi gl- dei progressi). Tornando ad Automatico la chiave si toglie.
+   - I progressi sono gli stessi in tutte le lingue: cambia solo la pagina.
+   - Solo la pagina principale manda altrove; chi apre l'indirizzo di una lingua resta lì.
+   - Il comando sta nella prima schermata della storia e nelle Impostazioni. */
+(function () {
+  var RIPIEGO = 'en';
+  var L = [['it', '', 'Italiano', 'Lingua', 'Automatico'], ['en', 'en/', 'English', 'Language', 'Automatic'], ['fr', 'fr/', 'Français', 'Langue', 'Automatique'], ['es', 'es/', 'Español', 'Idioma', 'Automático'], ['de', 'de/', 'Deutsch', 'Sprache', 'Automatisch'], ['zh', 'zh/', '中文', '语言', '自动']];
+  var CHIAVE = 'labirinto-lingua', APP = location.hostname === 'appassets.androidplatform.net';
+  var m = location.pathname.match(/^(.*\/)(en|fr|es|de|zh)\/(?:index\.html)?$/), qui = m ? m[2] : 'it', base = m ? m[1] : location.pathname.replace(/[^/]*$/, '');
+  var trova = function (c) { return L.filter(function (l) { return l[0] === c; })[0]; };
+  var scelta = function () { try { return trova(localStorage.getItem(CHIAVE)); } catch (e) { return undefined; } };
+  var telefono = function () {
+    var p = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || RIPIEGO];
+    return Array.prototype.map.call(p, function (x) { return trova(String(x).toLowerCase().split(/[-_]/)[0]); }).filter(Boolean)[0] || trova(RIPIEGO);
+  };
+  var vai = function (l) { location.replace(base + l[1] + (APP ? 'index.html' : '') + location.search + location.hash); };   /* nell'app serve il nome del file */
+  if (qui === 'it' && !/bot|crawl|spider|slurp|facebookexternalhit|preview|embedly|whatsapp|telegram/i.test(navigator.userAgent)) {
+    var dove = scelta() || telefono();
+    if (dove[0] !== 'it') { window.stop(); vai(dove); return; }   /* la pagina italiana si ferma qui: il gioco non parte due volte */
+  }
+  var ora = trova(qui);
+  var metti = function (id, prima, dopo) {
+    var mano = scelta(), auto = !mano && telefono()[0] === qui, d = document.createElement('div'), r = document.createElement('button'), s = document.createElement('div');
+    d.id = id; d.className = 'lingue'; s.className = 'scelte'; s.id = id + 'Scelte';
+    r.type = 'button'; r.className = 'riga multi'; r.setAttribute('aria-expanded', 'false'); r.setAttribute('aria-controls', s.id);
+    r.innerHTML = '<span class="ic" aria-hidden="true">' + (qui === 'zh' ? '中' : qui.toUpperCase()) + '</span><span>' + ora[3] + '</span><b>' + ora[2] + '</b>';
+    var apri = function (si) { d.classList.toggle('aperto', si); r.setAttribute('aria-expanded', String(si)); };
+    var voce = function (testo, attiva, fai, lingua) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = testo; if (lingua && qui !== 'zh') b.lang = lingua === 'zh' ? 'zh-Hans' : lingua; b.setAttribute('aria-pressed', String(attiva));
+      b.addEventListener('click', fai); s.appendChild(b);
+    };
+    voce(ora[4] + ' (' + telefono()[2] + ')', auto, function () { try { localStorage.removeItem(CHIAVE); } catch (e) { /* */ } if (telefono()[0] === qui) rifai(); else vai(telefono()); });
+    L.forEach(function (l) { voce(l[2], !auto && l[0] === qui, function () { try { localStorage.setItem(CHIAVE, l[0]); } catch (e) { /* senza memoria vale solo adesso */ } if (l[0] === qui) rifai(); else vai(l); }, l[0]); });
+    r.addEventListener('click', function () { apri(!d.classList.contains('aperto')); });
+    d.appendChild(r); d.appendChild(s); prima.insertBefore(d, dopo);
+  };
+  var tutto = function () {
+    var lista = document.getElementById('impList'), conta = document.getElementById('introConta');
+    if (conta) metti('lingueInizio', conta.parentNode, conta.nextSibling);
+    if (lista) metti('lingueImp', lista.parentNode, lista);
+  };
+  var rifai = function () { document.querySelectorAll('.lingue').forEach(function (d) { d.remove(); }); tutto(); };
+  document.addEventListener('DOMContentLoaded', function () {
+    var st = document.createElement('style');
+    st.textContent = '.lingue button { animation:none !important; } .lingue .riga { width:100%; box-sizing:border-box; font-size:16px; gap:8px; margin:4px 0 6px; padding:5px 10px; min-height:44px; }' +
+      ' .lingue .riga .ic { width:32px; height:32px; box-sizing:border-box; font-size:14px; font-weight:700; letter-spacing:0; } .lingue .riga span:nth-child(2) { flex:1 1 0; min-width:0; } .lingue .riga b { flex:0 0 auto; font-size:16px; padding:1px 10px; white-space:nowrap; border-radius:14px; }' +
+      ' .lingue .scelte { display:none; grid-template-columns:1fr 1fr; gap:6px 8px; margin:2px 0 8px; } .lingue.aperto .scelte { display:grid; } .lingue .scelte button { width:auto; margin:0; padding:4px 8px; min-height:44px; font-family:inherit; font-weight:600; font-size:17px; line-height:1.15; }' +
+      ' .lingue .scelte button:first-child { grid-column:1 / -1; } .lingue .scelte button[aria-pressed="true"] { background:#2E6A4E; color:#fff; } #lingueInizio { margin-top:10px; }';
+    document.head.appendChild(st); tutto();
+  });
+})();

@@ -568,6 +568,7 @@
   #note { bottom:max(74px, calc(var(--barra, 74px) / var(--z, 1))); }
   #ades.mirare { position:fixed; inset:0; }
   #ades.mirare #adesImg { width:min(86vw, 62vh, 760px); height:min(86vw, 62vh, 760px); }
+  #privacy { z-index:60; } #introAvv { display:block; width:100%; max-width:100%; white-space:normal; margin:2px auto 0; min-height:44px; padding:4px 8px; background:none; border:0; box-shadow:none; font-size:15px; line-height:1.2; color:#1F3557; text-decoration:underline; } #introAvv[hidden] { display:none; } @media (max-height:600px) { #intro #introFace { width:104px; height:104px; } #intro #introFace img { max-width:100%; max-height:100%; object-fit:contain; } }
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come “Kit di orientamento”)
@@ -813,9 +814,9 @@ button:disabled { opacity:.9 !important; color:#5E5747 !important; }
 img.scr, img[src*="scritta"] { filter:drop-shadow(0 0 1px #3A2410) drop-shadow(0 1px 0 rgba(58,36,16,.6)); }
 </style>
 <style id="lingua">
-@font-face { font-family:"Mali"; font-style:normal; font-weight:500 700; font-display:block; src:url(../../caratteri/13cb76498a.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
-@font-face { font-family:"Chewy"; font-style:normal; font-weight:400; font-display:block; src:url(../../caratteri/13cb76498a.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
-@font-face { font-family:"Baloo 2"; font-style:normal; font-weight:400 800; font-display:block; src:url(../../caratteri/13cb76498a.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Mali"; font-style:normal; font-weight:500 700; font-display:block; src:url(../../caratteri/decb2ce345.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Chewy"; font-style:normal; font-weight:400; font-display:block; src:url(../../caratteri/decb2ce345.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Baloo 2"; font-style:normal; font-weight:400 800; font-display:block; src:url(../../caratteri/decb2ce345.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
 body, body * { hyphenate-limit-chars:10 4 4; }
 body, body * { word-break:normal; line-break:strict; }
 .pw, .sbil .sbW { display:inline !important; white-space:normal !important; }
@@ -2285,11 +2286,11 @@ const Leggibilita = (() => {
       "<h3>游戏</h3>" + riga('difficile', opz.difficile ? "学" : "菜", "模式", opz.difficile ? "学霸" : "菜鸟", 'multi') + '<p class="spiega">' + (opz.difficile ? "学霸：难题，每月 5 次提示，得分和里拉都更多。" : "菜鸟：简单题，每月 10 次提示。") + '</p>' +
       "<h3>画面</h3>" + riga('notte', opz.notte ? '☾' : '☀', "光线", opz.notte ? "夜晚" : "白天", 'multi') + riga('calmo', '★', "动画", opz.calmo ? "少" : "多", 'multi') +
       "<h3>文字</h3>" + riga('testo', 'Aa', "字号", ["小", "中", "大"][opz.testo], 'multi') +
-      "<h3>关于</h3><div class=\"info\"><button data-k=\"istr\" type=\"button\">玩法说明</button><button data-k=\"punti\" type=\"button\">得分记录</button><button data-k=\"cal\" type=\"button\">日历</button><button data-k=\"storia\" type=\"button\">故事</button><button data-k=\"pers\" type=\"button\">人物</button><button data-k=\"privacy\" type=\"button\">隐私</button>" + (AMICI ? '' : "<button data-k=\"pagprova\" type=\"button\" style=\"grid-column:1 / -1; background:#FF8A1F\">▶ 试看成绩单</button><button data-k=\"festprova\" type=\"button\" style=\"grid-column:1 / -1; background:#FF8A1F\">▶ 试玩超级大奖</button>") + "</div><p class=\"cred\">构思、创作与制作：<br><b>Igor De Guglielmo</b></p><p style=\"font-size:12px;color:#5F5848;margin:0 0 6px\">字体：Schoolbell、Permanent Marker 和 Chewy（许可证 Apache 2.0），Mali、Baloo 2 和 ZCOOL KuaiLe（许可证 OFL）</p><p>Giancarlo's Labyrinth · 测试版</p>";
+      "<h3>关于</h3><div class=\"info\"><button data-k=\"istr\" type=\"button\">玩法说明</button><button data-k=\"punti\" type=\"button\">得分记录</button><button data-k=\"cal\" type=\"button\">日历</button><button data-k=\"storia\" type=\"button\">故事</button><button data-k=\"pers\" type=\"button\">人物</button><button data-k=\"privacy\" type=\"button\">隐私</button>" + '<button data-k="avvertenze" type="button">' + "注意事项" + '</button><button data-k="licenza" type="button">' + "使用许可" + '</button>' + (AMICI ? '' : "<button data-k=\"pagprova\" type=\"button\" style=\"grid-column:1 / -1; background:#FF8A1F\">▶ 试看成绩单</button><button data-k=\"festprova\" type=\"button\" style=\"grid-column:1 / -1; background:#FF8A1F\">▶ 试玩超级大奖</button>") + "</div><p class=\"cred\">构思、创作与制作：<br><b>Igor De Guglielmo</b></p><p style=\"font-size:12px;color:#5F5848;margin:0 0 6px\">字体：Schoolbell、Permanent Marker 和 Chewy（许可证 Apache 2.0），Mali、Baloo 2 和 ZCOOL KuaiLe（许可证 OFL）</p><p>Giancarlo's Labyrinth · 测试版</p>";
     if (voceAttiva) impList.querySelector('[data-k="' + voceAttiva + '"]')?.focus({preventScroll:true});
   }
   function toccoImp(k) { if (k === 'difficile') rendiZaino();   /* prima di cambiare modalità: le scorte sono separate */ if (k === 'musica') return cambiaMusica(); if (k === 'brano') return cambiaBrano(); if (k === 'fx') return cambiaFx();
-    if (k === 'privacy') { $('privacy').classList.add('show'); return; }
+    if (k === 'privacy' || k === 'avvertenze' || k === 'licenza') { apriInfo(k); return; }
     if (k === 'festprova') { $('imp').classList.remove('show'); avviaFest(PAGES[pi].q || 1, true); return; }
     if (k === 'pagprova') { $('imp').classList.remove('show'); showPagella(PAGES[pi].q || 1, true, true); return; }
     if (k === 'istr' || k === 'punti' || k === 'cal' || k === 'storia' || k === 'pers') { $('imp').classList.remove('show'); if (k === 'istr') showHelp(); else if (k === 'punti') showSum(); else if (k === 'cal') showMap(PAGES[pi].q); else if (k === 'pers') mostraPers(); else { copione = STORY; story(0); } return; }
@@ -4435,7 +4436,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
     an.onfinish = () => { d.remove(); m.om.remove(); matitoneOn = false; matVia = null; }; }
   document.addEventListener('pointerdown', () => { if (matVia) matitoneTorna(); }, true); document.addEventListener('keydown', () => { if (matVia) matitoneTorna(); }, true);
   function story(k) { const prima = si; si = k; const T = copione; if (k >= T.length) { const era = T === STORY && $('intro').classList.contains('show') && prima === T.length - 1 && k === T.length; /* i personaggi si vedono solo se hai letto la storia fino in fondo, non se la salti */ $('intro').classList.remove('show'); if (T === STORY) store.set('gl-intro-vista', true); copione = STORY; if (era) mostraPers(); return; }
-    const s = T[k]; $('introFace').innerHTML = '<img src="' + U('' + s[3] + '') + '" alt="">'; $('introFace').className = s[0]; $('introFace').firstChild.onerror = () => { $('introFace').innerHTML = FACE[s[0]]; $('introFace').classList.add('prov'); }; $('introName').textContent = s[1]; if (chiPrima !== s[0]) { const f = $('introFace'); f.classList.remove('entra'); void f.offsetWidth; f.classList.add('entra'); const nm = $('introName'); nm.classList.remove('entra'); void nm.offsetWidth; nm.classList.add('entra'); } chiPrima = s[0]; scrivi($('introText'), '“' + s[2] + '”'); $('introNext').textContent = k === T.length - 1 ? (T === STORY ? "我来帮你！" : "开始玩！") : "下一步"; $('introConta').textContent = frase("{n}/{totale}", {n: k + 1, totale: T.length}); $('intro').classList.add('show'); }
+    const s = T[k]; $('introFace').innerHTML = '<img src="' + U('' + s[3] + '') + '" alt="">'; $('introFace').className = s[0]; $('introFace').firstChild.onerror = () => { $('introFace').innerHTML = FACE[s[0]]; $('introFace').classList.add('prov'); }; $('introName').textContent = s[1]; if (chiPrima !== s[0]) { const f = $('introFace'); f.classList.remove('entra'); void f.offsetWidth; f.classList.add('entra'); const nm = $('introName'); nm.classList.remove('entra'); void nm.offsetWidth; nm.classList.add('entra'); } chiPrima = s[0]; scrivi($('introText'), '“' + s[2] + '”'); $('introNext').textContent = k === T.length - 1 ? (T === STORY ? "我来帮你！" : "开始玩！") : "下一步"; if ($('introAvv')) $('introAvv').hidden = !(T === STORY && k === 0); $('introConta').textContent = frase("{n}/{totale}", {n: k + 1, totale: T.length}); $('intro').classList.add('show'); }
   $('introNext').addEventListener('click', () => { if (scriveT) { scriviTutto($('introText')); return; } /* primo tocco: la frase si completa; secondo tocco: avanti */ story(si + 1); }); $('introSkip').addEventListener('click', () => story(copione.length));
   /* RIEPILOGO con le linguette: foglio per foglio, settimana, mese, anno. I grafici li disegna il codice (Igor 11:22), a mano, stile cartone */
   let vistaSum = 'fogli', sumSett = -1, sumMese = -1;
@@ -4619,13 +4620,16 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   privacy.className = 'veil dark';
   privacy.setAttribute('role','dialog');
   privacy.setAttribute('aria-labelledby','privacyTitolo');
-  privacy.innerHTML = "<div class=\"card\"><h2 id=\"privacyTitolo\">隐私</h2>" +
-    "<div id=\"privacyTesto\" role=\"region\" aria-label=\"隐私说明和游戏数据\" tabindex=\"0\">" +
-    "<p>游戏把你的进度、成绩单、得分、虚拟里拉、贴纸、物品和设置保存在设备上。没有网络也能重新打开，接着玩。</p>" +
-    "<p>里拉靠玩游戏赚，在文具店里花。</p>" +
-    "<p>想清空进度，请回到游戏的“设置”，打开“得分记录”，选“从头开始”。游戏问你时再确认。</p>" +
-    "<p>想删除安卓上的所有游戏数据，请在手机设置里找到 Giancarlo’s Labyrinth。打开存储部分，选择清除应用数据。</p>" +
-    "</div><div class=\"row\"><button id=\"privacyChiudi\" type=\"button\">关闭</button></div></div>";
+  const CONTATTO = '';   /* indirizzo per le domande sulla privacy: lo decide Igor */
+  privacy.innerHTML = "<div class=\"card\"><h2 id=\"privacyTitolo\">隐私</h2>" + "<div id=\"privacyTesto\" role=\"region\" aria-label=\"隐私说明和游戏数据\" tabindex=\"0\">" +
+    '<div data-pagina="privacy">' + '<p>' + "本游戏不收集也不发送个人信息。不要求姓名、邮箱或注册。没有广告，也不跟踪你的行为。" + '</p>' + "<p>游戏把你的进度、成绩单、得分、虚拟里拉、贴纸、物品和设置保存在设备上。没有网络也能重新打开，接着玩。</p>" + "<p>里拉靠玩游戏赚，在文具店里花。</p>" + (APP_ANDROID ? '<p>' + "本应用不连接互联网。游戏数据只保存在你的设备上。" + '</p>' : '<p>' + "游戏数据只保存在你的浏览器里。网站由 GitHub 托管，出于安全原因，GitHub 可能会记录 IP 地址等技术数据。点按捐助按钮会打开 PayPal，PayPal 有自己的规则。" + '</p>') + "<p>想清空进度，请回到游戏的“设置”，打开“得分记录”，选“从头开始”。游戏问你时再确认。</p>" + (APP_ANDROID ? "<p>想删除安卓上的所有游戏数据，请在手机设置里找到 Giancarlo’s Labyrinth。打开存储部分，选择清除应用数据。</p>" : '<p>' + "要删除全部游戏数据，请打开浏览器设置，删除本网站的数据。" + '</p>') + (CONTATTO ? '<p>' + frase("数据负责人是 Igor De Guglielmo。有隐私问题请写信到 {email}。", {email: CONTATTO}) + '</p>' : '') + '</div>' +
+    '<div data-pagina="avvertenze">' + '<p>' + "极少数人在看到闪烁的光或活动的画面时可能会癫痫发作，即使以前从未发生过。" + '</p>' + '<p>' + "如果你或家人曾经癫痫发作，请在玩之前先问医生。" + '</p>' + '<p>' + "如果出现头晕、视力异常、眼睛或肌肉抽动、迷失方向、失去意识、不自主的动作或抽搐，请立即停止并去看医生。" + '</p>' + '<p>' + "请在明亮的房间里玩，让屏幕离眼睛远一点。累了就不要玩。每玩一小时休息十五分钟。" + '</p>' + '<p>' + "想让画面动得少一些，请打开设置，选择“动画 少”。" + '</p>' + '</div>' +
+    '<div data-pagina="licenza">' + '<p>' + "本游戏免费。你可以在自己的设备上玩，不得用于营利。" + '</p>' + '<p>' + "名称、文字、图画、人物和音乐的权利均予保留。未经许可，不得出售、修改或重新发布。" + '</p>' + '<p>' + "本游戏由个人出于爱好按现状提供。没有客服，也不承诺更新。" + '</p>' + '<p>' + "在法律允许的范围内，作者对使用游戏造成的损害或进度丢失不承担责任。法律规定不能排除的权利仍然有效。" + '</p>' + '<p>' + "字体归各自的作者所有。Schoolbell、Permanent Marker 和 Chewy 使用 Apache 2.0 许可证。Mali、Baloo 2 和 ZCOOL KuaiLe 使用 SIL Open Font 1.1 许可证。" + '</p>' + '</div>' + "</div><div class=\"row\"><button id=\"privacyChiudi\" type=\"button\">关闭</button></div></div>";
+  const INFO = { privacy: '', avvertenze: "注意事项", licenza: "使用许可" };
+  function apriInfo(quale) { const h = privacy.querySelector('#privacyTitolo'), t = privacy.querySelector('#privacyTesto'); INFO.privacy = INFO.privacy || h.textContent; h.textContent = INFO[quale]; t.setAttribute('aria-label', INFO[quale]);
+    privacy.querySelectorAll('[data-pagina]').forEach(x => { x.hidden = x.dataset.pagina !== quale; }); privacy.classList.add('show'); t.scrollTop = 0; }
+  /* al primo avvio, sotto la prima vignetta: chi è sensibile alle luci trova subito le avvertenze */
+  { const b = document.createElement('button'); b.type = 'button'; b.id = 'introAvv'; b.textContent = "给对光敏感者的注意事项"; b.addEventListener('click', () => apriInfo('avvertenze')); $('introConta').after(b); b.hidden = !(copione === STORY && si === 0); }
   $('wrap').append(privacy);
   $('privacyChiudi').addEventListener('click', () => privacy.classList.remove('show'));
   $('persClose').addEventListener('click', () => $('pers').classList.remove('show'));

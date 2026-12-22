@@ -10,7 +10,9 @@
   var CHIAVE = 'labirinto-lingua', APP = location.hostname === 'appassets.androidplatform.net';
   var m = location.pathname.match(/^(.*\/)(en|fr|es|de|zh)\/(?:index\.html)?$/), qui = m ? m[2] : 'it', base = m ? m[1] : location.pathname.replace(/[^/]*$/, '');
   var trova = function (c) { return L.filter(function (l) { return l[0] === c; })[0]; };
-  var scelta = function () { try { return trova(localStorage.getItem(CHIAVE)); } catch (e) { return undefined; } };
+  /* nel link «da capo» la scelta vale solo per la scheda aperta: alla prossima apertura si riparte dalla lingua del telefono */
+  var MEM = null; try { MEM = /\/da-capo\//.test(location.pathname) ? window.sessionStorage : window.localStorage; } catch (e) { /* */ }
+  var scelta = function () { try { return trova(MEM.getItem(CHIAVE)); } catch (e) { return undefined; } };
   var telefono = function () {
     var p = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || RIPIEGO];
     return Array.prototype.map.call(p, function (x) { return trova(String(x).toLowerCase().split(/[-_]/)[0]); }).filter(Boolean)[0] || trova(RIPIEGO);
@@ -31,8 +33,8 @@
       var b = document.createElement('button'); b.type = 'button'; b.textContent = testo; if (lingua && qui !== 'zh') b.lang = lingua === 'zh' ? 'zh-Hans' : lingua; b.setAttribute('aria-pressed', String(attiva));
       b.addEventListener('click', fai); s.appendChild(b);
     };
-    voce(ora[4] + ' (' + telefono()[2] + ')', auto, function () { try { localStorage.removeItem(CHIAVE); } catch (e) { /* */ } if (telefono()[0] === qui) rifai(); else vai(telefono()); });
-    L.forEach(function (l) { voce(l[2], !auto && l[0] === qui, function () { try { localStorage.setItem(CHIAVE, l[0]); } catch (e) { /* senza memoria vale solo adesso */ } if (l[0] === qui) rifai(); else vai(l); }, l[0]); });
+    voce(ora[4] + ' (' + telefono()[2] + ')', auto, function () { try { MEM.removeItem(CHIAVE); } catch (e) { /* */ } if (telefono()[0] === qui) rifai(); else vai(telefono()); });
+    L.forEach(function (l) { voce(l[2], !auto && l[0] === qui, function () { try { MEM.setItem(CHIAVE, l[0]); } catch (e) { /* senza memoria vale solo adesso */ } if (l[0] === qui) rifai(); else vai(l); }, l[0]); });
     r.addEventListener('click', function () { apri(!d.classList.contains('aperto')); });
     d.appendChild(r); d.appendChild(s); prima.insertBefore(d, dopo);
   };

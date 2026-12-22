@@ -17,6 +17,11 @@
     var p = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || RIPIEGO];
     return Array.prototype.map.call(p, function (x) { return trova(String(x).toLowerCase().split(/[-_]/)[0]); }).filter(Boolean)[0] || trova(RIPIEGO);
   };
+  var veloce = !APP && /^https:|^http:\/\/localhost/.test(location.href);
+  /* le altre lingue si preparano appena si apre la riga «Lingua» (22/12): quando si tocca, la pagina è già qui */
+  var pronte = {}, prepara = function (l, subito) { if (!veloce || pronte[l[0]] || l[0] === qui || !window.fetch) return pronte[l[0]]; return (pronte[l[0]] = fetch(base + l[1], { credentials: 'same-origin', priority: subito ? 'high' : 'low' }).then(function (r) { return r.text(); }).catch(function () { delete pronte[l[0]]; })); };
+  var preparaTutte = function () { var c = navigator.connection; if (!veloce || (c && c.saveData)) return; var coda = L.filter(function (l) { return l[0] !== qui; }), n = Array.prototype.map.call(navigator.languages || [], function (x) { return x.slice(0, 2); });
+    coda.sort(function (a, b) { var i = n.indexOf(a[0]), j = n.indexOf(b[0]); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); }); var via = function () { var l = coda.shift(); if (l) Promise.resolve(prepara(l)).then(via); }; via(); via(); };
   var vai = function (l) { location.replace(base + l[1] + (APP ? 'index.html' : '') + location.search + location.hash); };   /* nell'app serve il nome del file */
   if (qui === 'it' && !/bot|crawl|spider|slurp|facebookexternalhit|preview|embedly|whatsapp|telegram/i.test(navigator.userAgent)) {
     var dove = scelta() || telefono();
@@ -29,13 +34,14 @@
     r.type = 'button'; r.className = 'riga multi'; r.setAttribute('aria-expanded', 'false'); r.setAttribute('aria-controls', s.id);
     r.innerHTML = '<span class="ic" aria-hidden="true">' + (qui === 'zh' ? '中' : qui.toUpperCase()) + '</span><span>' + ora[3] + '</span><b>' + ora[2] + '</b>';
     var apri = function (si) { d.classList.toggle('aperto', si); r.setAttribute('aria-expanded', String(si)); };
-    var voce = function (testo, attiva, fai, lingua) {
+    var voce = function (testo, attiva, fai, lingua, verso) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = testo; if (lingua && qui !== 'zh') b.lang = lingua === 'zh' ? 'zh-Hans' : lingua; b.setAttribute('aria-pressed', String(attiva));
-      b.addEventListener('click', fai); s.appendChild(b);
+      if (verso) b.addEventListener('pointerdown', function () { prepara(verso, true); });
+      b.addEventListener('click', function () { if (verso && verso[0] !== qui) { b.classList.add('arriva'); b.setAttribute('aria-busy', 'true'); } fai(); }); s.appendChild(b);
     };
-    voce(ora[4] + ' (' + telefono()[2] + ')', auto, function () { try { MEM.removeItem(CHIAVE); } catch (e) { /* */ } if (telefono()[0] === qui) rifai(); else vai(telefono()); });
-    L.forEach(function (l) { voce(l[2], !auto && l[0] === qui, function () { try { MEM.setItem(CHIAVE, l[0]); } catch (e) { /* senza memoria vale solo adesso */ } if (l[0] === qui) rifai(); else vai(l); }, l[0]); });
-    r.addEventListener('click', function () { apri(!d.classList.contains('aperto')); });
+    voce(ora[4] + ' (' + telefono()[2] + ')', auto, function () { try { MEM.removeItem(CHIAVE); } catch (e) { /* */ } if (telefono()[0] === qui) rifai(); else vai(telefono()); }, '', telefono());
+    L.forEach(function (l) { voce(l[2], !auto && l[0] === qui, function () { try { MEM.setItem(CHIAVE, l[0]); } catch (e) { /* senza memoria vale solo adesso */ } if (l[0] === qui) rifai(); else vai(l); }, l[0], l); });
+    r.addEventListener('pointerdown', preparaTutte, { once: true }); r.addEventListener('click', function () { apri(!d.classList.contains('aperto')); if (d.classList.contains('aperto')) preparaTutte(); });
     d.appendChild(r); d.appendChild(s); prima.insertBefore(d, dopo);
   };
   var tutto = function () {
@@ -49,7 +55,9 @@
     st.textContent = '.lingue button { animation:none !important; } .lingue .riga { width:100%; box-sizing:border-box; font-size:16px; gap:8px; margin:4px 0 6px; padding:5px 10px; min-height:44px; }' +
       ' .lingue .riga .ic { width:32px; height:32px; box-sizing:border-box; font-size:14px; font-weight:700; letter-spacing:0; } .lingue .riga span:nth-child(2) { flex:1 1 0; min-width:0; } .lingue .riga b { flex:0 0 auto; font-size:16px; padding:1px 10px; white-space:nowrap; border-radius:14px; }' +
       ' .lingue .scelte { display:none; grid-template-columns:1fr 1fr; gap:6px 8px; margin:2px 0 8px; } .lingue.aperto .scelte { display:grid; } .lingue .scelte button { width:auto; margin:0; padding:4px 8px; min-height:44px; font-family:inherit; font-weight:600; font-size:17px; line-height:1.15; }' +
-      ' .lingue .scelte button:first-child { grid-column:1 / -1; } .lingue .scelte button[aria-pressed="true"] { background:#2E6A4E; color:#fff; } #lingueInizio { margin-top:10px; }';
+      ' .lingue .scelte button:first-child { grid-column:1 / -1; } .lingue .scelte button[aria-pressed="true"] { background:#2E6A4E; color:#fff; } #lingueInizio { margin-top:10px; } .lingue .scelte button.arriva { background:#FFE36B !important; color:#1B2A4E !important; } .lingue .scelte button.arriva::after { content:" …"; }';
     document.head.appendChild(st); tutto();
+    /* i disegni già scaricati restano sul telefono: vedi sw.js */
+    if (veloce && navigator.serviceWorker) window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register(base.replace(/da-capo\/$/, '') + 'sw.js').catch(function () { /* senza, si va come prima */ }); }, 1500); });
   });
 })();

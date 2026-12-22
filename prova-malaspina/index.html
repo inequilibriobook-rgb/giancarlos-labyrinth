@@ -2955,7 +2955,7 @@ function note(t, bad, ms, parlante) {
   let mala = null, malaS = null, malaFatti = 0, malaOra = 0, malaMosse = [], malaFoglio = '', malaUlt = -1, malaForza = '', malaConta = { veri: 0, falsi: 0, presi: 0, spia: 0, mossa: 0 };
   const MALA_DA = 8, malaQui = () => { const P = PAGES[pi]; return (P.q || 0) >= MALA_DA && !(P.compito && P.penna) && !P.nastri && !fest; };
   const malaPrimo = d => stack.length > d ? stack[d] : null;
-  const malaNota = (t, ms) => { ultimaPiccola = ['', 0]; notaPiccola(t, ms); document.querySelectorAll('#note .dice b').forEach(b => b.remove()); };
+  const malaNota = (t, ms) => { ultimaPiccola = ['', 0]; notaPiccola(t, ms); document.querySelectorAll('#note b.dice').forEach(b => b.remove()); };
   function malaDice(t, ms, faccia) { const n = $('note'); malaNota(t, ms); n.insertAdjacentHTML('afterbegin', '<img class="nf" src="' + U(faccia || 'malaspina') + '" alt="">'); n.classList.add('conIgor'); }
   function malaBiglietto(S) {
     const via = daQui(S); if (!via || via.length <= S.path.length) return false; const giusto = via[S.path.length], dirs = [0, 1, 2, 3].map(d => [d, lv.nb(S.pos, d)]).filter(([d, n]) => n >= 0 && !!passoG(S, d)); if (dirs.length < 2) return false;

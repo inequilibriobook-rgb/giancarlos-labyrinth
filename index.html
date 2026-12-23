@@ -3053,7 +3053,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
     $('cardText').innerHTML = avvisoSimona + nov + (P.schermi && P.schermi[0] * P.schermi[1] > 1 ? '<p class="fai"><b>' + testoHTML(frase("Foglio su {n} schermate.", {n: P.schermi[0] * P.schermi[1]})) + '</b> ' + testoHTML("Le frecce blu sul bordo sono l'uscita parziale: passi all'altra schermata. L'EXIT è nell'ultima. Col tasto freccia puoi guardare l'altra schermata.") + '</p>' : '') + (ic ? '<div class="icons">' + ic + '</div>' : '') + (kinds(P).map(k => k === 'parola' || !RULE[k] ? (FAI[k] ? '<p class="fai">' + faiDi(k, P) + '</p>' : '') : ruleHTML(k)).join('') || '<p class="fai">' + RULE.base + '</p>')   /* Igor 23/11: ogni volta che apri un foglio, il cartellino dice COME SI GIOCA (le regole intere, non solo la prima volta) */ + (P.parti ? '<p class="fai"><b>' + testoHTML(frase("{n} labirinti di fila:", {n: P.parti.length})) + '</b> ' + testoHTML("l'uscita ti porta al prossimo. Arcobaleno solo se li fai tutti perfetti.") + '</p>' : '') + flagFai; /* Igor (20/11 ore 12:46): niente dati tecnici sui cartellini ("Difficoltà 15 su 100"); il numero resta in `diff` per le prove */
     if ((prog[i] || noteM[i]) && casaFogli(i)) $('cardText').insertAdjacentHTML('afterbegin', '<button type="button" class="casaB' + (noteM[i] ? ' nota' : '') + '">' + testoHTML(frase(noteM[i] ? "A casa: {fatti} di 3 · togli la nota" : "A casa: {fatti} di 3", {fatti: Math.min(3, compiti[i] || 0)})) + '</button>');
     if (prog[i] && costrQui(i)) $('cardText').insertAdjacentHTML('afterbegin', '<button type="button" class="casaB costrB' + (noteM[i] ? ' nota' : '') + '">' + testoHTML(frase("Costruisci tu: {n} di 3", {n: Math.min(3, compiti[i] || 0)})) + '</button>');
-    { const luo = luogoFoglio(i); let extra = ''; if (luo === 'classe' && !store.get('gl-interr-vista', false)) extra = '<div class="pmv via" style="margin-bottom:8px"><img src="' + U('maestro-bravo') + '" alt=""><p><b>' + testoHTML("Il maestro:") + '</b><br>«' + testoHTML("Forza, Igor. Se i tuoi labirinti funzionano, salvi l’anno!") + '»</p></div>';
+    { const luo = luogoFoglio(i); let extra = ''; if (luo === 'classe' && !store.get('gl-interr-vista', false)) extra = '<div class="pmv via" style="margin-bottom:8px"><img src="' + U('maestro-bravo') + '" alt=""><p><b>' + testoHTML("Il maestro:") + '</b><br>«' + testoHTML("Forza, Igor. Vediamo se dal tuo labirinto si esce.") + '»</p></div>';
       $('cardText').insertAdjacentHTML('afterbegin', luogoCartellino(i, luo) + extra); }
     if (!casaDeve(i)) zainoCard(P); $('card').classList.add('show'); $('cardRead').scrollTop = 0;
     if (P.nastri && !window.__senzaPuntate) avviaFest(P.q || 1, false, null, i);   /* domenica a nastri: si apre direttamente il super premio (il dito automatico gioca il foglio di ripasso sotto) */
@@ -4834,17 +4834,17 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
       '<path d="M35 37q6-3 11 0M54 37q6-3 11 0" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/><path d="M43 59q7 5 14 0" fill="none" stroke="' + INK + '" stroke-width="2.5" stroke-linecap="round"/><rect x="47" y="59.5" width="6" height="4" rx="1" fill="#fff" stroke="' + INK + '" stroke-width="1.2"/><path d="M73 40l10-14" stroke="#F2C230" stroke-width="5" stroke-linecap="round"/><path d="M83 26l2-4" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round"/></svg>'
   };
   const STORY = [ // fonte: editoriale/prologo.json
-    ["m", "Il maestro", "I-I-Igor! Ecco qui: un altro zero. Questa volta in storia!", "maestro-viola"],
-    ["m", "Il maestro", "T-T-Ti do uno zero doppio spaccato, con la matitona blu! N-N-Non ce la faccio più: io ti boccio!", "maestro-viola"],
-    ["g", "Igor", "N-No, maestro… L-La prego…", "giancarlo-imbarazzato"],
-    ["m", "Il maestro", "Su, non piangere. In matematica vai un po’ meno peggio.", "maestro"],
-    ["m", "Il maestro", "Ti do una prova: un labirinto al giorno, per tutto l’anno. Se da tutti si può uscire, salvi l’anno.", "maestro-dito-alzato"],
+    ["m", "Il maestro", "Primo giorno di scuola! Sono il vostro maestro. Vediamo chi siete.", "maestro"],
+    ["m", "Il maestro", "I-Igor! Che cosa disegni, invece di ascoltare?", "maestro-rosso"],
+    ["g", "Igor", "…", "giancarlo-imbarazzato"],
+    ["m", "Il maestro", "Ti piacciono i labirinti? Bene, ma non stai seguendo la lezione.", "maestro-rosso"],
+    ["m", "Il maestro", "Allora, per punizione, me ne farai uno al giorno, per tutto l’anno.", "maestro-dito-alzato"],
     ["g", "Igor", "U-Uno al giorno? E chi mi dice se si esce davvero?", "giancarlo"],
-    ["i", "Giancarlo", "Te li provo io, a casa. Con la logica me la cavo.", "igor-indica"],
-    ["s", "Cecilia", "Uffa, voi due e i vostri labirinti! Vedrete: ve li rovino tutti.", "simona-ride"],
+    ["i", "Giancarlo", "Te li provo io, a casa. Sono bravo a contare. E i labirinti piacciono anche a me!", "igor-indica"],
+    ["s", "Cecilia", "Uffa, voi due e i vostri labirinti! Vedrete: ve li rovinerò tutti.", "simona-ride"],
     ["i", "Giancarlo", "Provaci, Cecilia! Con un po’ d’ingegno, l’uscita la troviamo sempre.", "igor-esulta"],
     ["g", "Igor", "Grazie, Giancarlo! Allora li chiamo così: i labirinti di Giancarlo.", "giancarlo-festeggia"],
-    ["i", "Giancarlo", "Adesso tocca a te: aiuta Igor a salvare l’anno! Dimostra al maestro che i suoi labirinti funzionano. Se ti blocchi, chiedi a me.", "igor-saluta"]
+    ["i", "Giancarlo", "Adesso tocca a te: aiuta Igor! Dimostra al maestro che i suoi labirinti funzionano. Se ti blocchi, chiedi a me.", "igor-saluta"]
   ];
   const STORY2 = [ // il secondo anno: Cecilia ha fatto pace, ora aiuta «a modo suo»
     ['m', 'Il maestro', "Bentornati! Seconda elementare: quest'anno si fa sul serio.", 'maestro-bravo'],
@@ -4899,7 +4899,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   function puntata(q) { if (window.__senzaPuntate) return false; /* solo per il dito automatico */ puntateViste = store.get('gl-puntate', []);
     if (EDIZIONE_PRIMO_ANNO && q >= MESE_MALASPINA && puntateViste.includes(q) && !puntateViste.includes(108) && !$('intro').classList.contains('show')) { puntateViste.push(108); store.set('gl-puntate', puntateViste); copione = PUNTATA_MALASPINA; si = 0; story(0); return true; }   /* Malaspina si presenta una volta sola, il giorno dopo la puntata del mese */
     if (!PUNTATE[q] || puntateViste.includes(q) || $('intro').classList.contains('show')) return false; puntateViste.push(q); store.set('gl-puntate', puntateViste); copione = PUNTATE[q]; si = 0; story(0); return true; }
-  const PERS = [['g', "Igor", "Disegna i labirinti, uno al giorno. A scuola va male: aiutalo a prendere bei voti.", 'giancarlo'], ['i', "Giancarlo", "Il compagno di banco di Igor. Bravissimo in logica: prova i labirinti prima di te e ti dà i consigli.", 'igor'], ['m', 'Il maestro', "Propone le sfide e valuta i fogli del quaderno.", 'maestro'], ['s', 'Cecilia', "La guastafeste della classe. Da novembre fa dispetti, e ogni mese ne inventa uno peggiore.", 'simona'], ...(EDIZIONE_PRIMO_ANNO ? [['s', "Malaspina", "La compagna di banco di Cecilia, e la più cattiva della scuola. Da aprile falsifica i biglietti di Giancarlo e fa la spia al maestro.", 'malaspina']] : [])];
+  const PERS = [['g', "Igor", "Un monello che disegna labirinti anche in classe. Per punizione ne deve fare uno al giorno: aiutalo!", 'giancarlo'], ['i', "Giancarlo", "Il compagno di banco di Igor. Bravissimo con i numeri: a cinque anni faceva già i conti. Prova i labirinti e ti dà i consigli.", 'igor'], ['m', 'Il maestro', "Propone le sfide e valuta i fogli del quaderno.", 'maestro'], ['s', 'Cecilia', "La guastafeste della classe. Da novembre fa dispetti, e ogni mese ne inventa uno peggiore.", 'simona'], ...(EDIZIONE_PRIMO_ANNO ? [['s', "Malaspina", "La compagna di banco di Cecilia, e la più cattiva della scuola. Da aprile falsifica i biglietti di Giancarlo e fa la spia al maestro.", 'malaspina']] : [])];
   function mostraPers() { $('persList').innerHTML = PERS.map(p => '<div class="pers"><div class="pf' + (p[3] ? '' : ' prov') + '">' + (p[3] ? '<img src="' + U('' + p[3] + '') + '" alt="">' : FACE[p[0]]) + '</div><div><b>' + p[1] + '</b><br>' + p[2] + '</div></div>').join(''); $('pers').classList.add('show'); }
   let si = 0;
   // Igor (20/11 ore 12:37): "le frasi si compongano carattere per carattere… voglio movimento". Le lettere sono già tutte al loro posto (così le righe non saltano) e compaiono una alla volta con un saltello.
@@ -5170,7 +5170,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   if (AMICI) $('auto').style.display = 'none';
   { const h = document.querySelector('#mapTop h2'); if (h) h.textContent = frase("Anno {inizio}-{fine}", {inizio: Y0, fine: String(Y0 + 1).slice(2)}); }   /* il diario dice l'anno giusto */
   inizializzaFigurine();
-  if (!store.get('gl-storia-nuova', false)) { if (store.get('gl-intro-vista', false) && !window.__senzaPuntate) store.set('gl-intro-vista', false); store.set('gl-storia-nuova', true); }
+  if (!store.get('gl-storia-3', false)) { if (store.get('gl-intro-vista', false) && !window.__senzaPuntate) store.set('gl-intro-vista', false); store.set('gl-storia-3', true); }
   recuperaCreditoRitenta(); avvisaRitConv();
   {
     const k = PAGES.findIndex((P, i) => !prog[i]);

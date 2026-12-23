@@ -37,10 +37,11 @@
     /* mentre un cartoncino è aperto il gioco spegne tutto il resto: perciò il tasto è una copia dell'ingranaggio messa dentro il cartoncino, esattamente sopra quello vero */
     var R = document.documentElement, visto = false, copia = document.createElement('button');
     copia.type = 'button'; copia.id = 'ingSubito'; copia.className = 'tond'; copia.innerHTML = ing.innerHTML; copia.setAttribute('aria-label', ing.getAttribute('aria-label') || '');
-    var posa = function () { var a = ing.getBoundingClientRect(), c = card.getBoundingClientRect(); copia.style.left = (a.left - c.left) + 'px'; copia.style.top = (a.top - c.top) + 'px'; copia.style.width = a.width + 'px'; copia.style.height = a.height + 'px'; };
+    var posa = function () { var a = ing.getBoundingClientRect(), c = card.getBoundingClientRect(); copia.style.left = (a.left - c.left) + 'px'; copia.style.top = (a.top - c.top) + 'px'; copia.style.width = a.width + 'px'; copia.style.height = a.height + 'px';
+      var x = document.getElementById('cardX'); if (x && x.offsetWidth) { var r = copia.getBoundingClientRect(), q = x.getBoundingClientRect(); if (r.left < q.right + 6 && r.right > q.left - 6 && r.top < q.bottom + 6 && r.bottom > q.top - 6) copia.style.left = Math.max(4, q.left - c.left - a.width - 10) + 'px'; } };   /* con le scritte molto grandi il cartoncino sale fino in cima: il tasto acceso si sposta accanto alla X, non sotto */
     copia.addEventListener('click', function () { ing.click(); });
     var via = function () { R.classList.remove('lingua-nuova'); copia.remove(); oss.disconnect(); window.removeEventListener('resize', posa); };
-    var guarda = function () { if (card.classList.contains('show')) { if (!visto) { visto = true; card.appendChild(copia); posa(); setTimeout(posa, 400); } } else if (visto) via(); };
+    var guarda = function () { if (card.classList.contains('show')) { if (!visto) { visto = true; card.appendChild(copia); posa(); setTimeout(posa, 400); setTimeout(posa, 1100); } } else if (visto) via(); };
     R.classList.add('lingua-nuova'); window.addEventListener('resize', posa);
     var oss = new MutationObserver(guarda); oss.observe(card, { attributes: true, attributeFilter: ['class'] }); guarda();
     setTimeout(function () { if (!visto) via(); }, 8000);

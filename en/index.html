@@ -609,6 +609,7 @@
   #casaD .sceltaCasa #casaNo { min-height:64px; }
   @media(max-width:350px) { #casaD .sceltaCasa #casaNo { font-size:14px; padding-inline:3px; } }   /* schermi stretti: l'avviso “(−20 punti, niente arcobaleno)” deve stare su una riga (Codex, lotto 3; Claude 23/12 sera) */
   @media(max-height:600px) { #casaD .card:has(.sceltaCasa) img.big { width:76px; height:76px; } }
+  .luogo.primo { background:#FFF3B0; }
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come “Kit di orientamento”)
@@ -1919,7 +1920,7 @@ const Leggibilita = (() => {
   let opzioniAttive = opzioniSalvate;
   const LIV = ['gl-zaino-on', 'gl-aiuti-extra', 'gl-finale-letto', 'gl-fig-mese-chiuso', 'gl-sbloccati', 'gl-abbattuti', 'gl-scorte', 'gl-diario', 'gl-attrezzi', 'gl-spese', 'gl-rompi4', 'gl-punti', 'gl-tentativi', 'gl-compito-base', 'gl-bonus', 'gl-molt', 'gl-voti', 'gl-aiuti-usati', 'gl-festoni', 'gl-ritenta', 'gl-ritenta-guad', 'gl-porcospino', 'gl-lire-extra', 'gl-compiti', 'gl-note'], CERVO = () => !!opzioniAttive.difficile, K = k => LIV.includes(k) && CERVO() ? k + '-c' : k;
   const VERSIONE_RECUPERO_FIGURINE = 'gl-fig-recupero-versione';
-  const KEYS = [CHIAVE_ACQUISTO, 'gl-zaino-on', 'gl-aiuti-extra', 'gl-finale-letto', 'gl-voti', 'gl-compito-base', 'gl-adesivi', 'gl-fig-attesa', 'gl-fig-attesa-origini', VERSIONE_RECUPERO_FIGURINE, 'gl-fig-mese-chiuso', 'gl-festoni', 'gl-aiuti-usati', 'gl-molt', 'gl-cerv', 'gl-puntate', 'gl-regalo-lunedi', 'gl-compiti', 'gl-note', 'gl-simona-avviso', 'gl-rompi-viste', 'gl-consigli', 'gl-rompi4', 'gl-intro-vista', 'gl-punti', 'gl-tentativi', 'gl-premi', 'gl-bonus', 'gl-porcospino', 'gl-avvisi-visti', 'gl-abbattuti', 'gl-album-visti', 'gl-attrezzi', 'gl-consigli-arc', 'gl-copertina', 'gl-copertine', 'gl-diario', 'gl-gomma', 'gl-gomme', 'gl-matita', 'gl-matite', 'gl-ritenta', 'gl-ritenta-guad', 'gl-lire-extra', 'gl-sbagli-arc', 'gl-sbloccati', 'gl-scorte', 'gl-spese' ];
+  const KEYS = [CHIAVE_ACQUISTO, 'gl-primo-paga', 'gl-zaino-on', 'gl-aiuti-extra', 'gl-finale-letto', 'gl-voti', 'gl-compito-base', 'gl-adesivi', 'gl-fig-attesa', 'gl-fig-attesa-origini', VERSIONE_RECUPERO_FIGURINE, 'gl-fig-mese-chiuso', 'gl-festoni', 'gl-aiuti-usati', 'gl-molt', 'gl-cerv', 'gl-puntate', 'gl-regalo-lunedi', 'gl-compiti', 'gl-note', 'gl-simona-avviso', 'gl-rompi-viste', 'gl-consigli', 'gl-rompi4', 'gl-intro-vista', 'gl-punti', 'gl-tentativi', 'gl-premi', 'gl-bonus', 'gl-porcospino', 'gl-avvisi-visti', 'gl-abbattuti', 'gl-album-visti', 'gl-attrezzi', 'gl-consigli-arc', 'gl-copertina', 'gl-copertine', 'gl-diario', 'gl-gomma', 'gl-gomme', 'gl-matita', 'gl-matite', 'gl-ritenta', 'gl-ritenta-guad', 'gl-lire-extra', 'gl-sbagli-arc', 'gl-sbloccati', 'gl-scorte', 'gl-spese' ];
   function daCapo() {
     if (memoriaNativa) {
       const variazioni = Object.fromEntries(KEYS.flatMap(k => [[PFX+k,null],[PFX+k+'-c',null]]));
@@ -2387,8 +2388,11 @@ const Leggibilita = (() => {
   /* LA CARTOLERIA: la paghetta in lire si guadagna migliorando i fogli (non rigiocando lo stesso risultato) e si spende qui. Le lire si contano dai progressi, meno quello che hai speso */
   let spese = store.get(K('gl-spese'), 0), lireExtra = store.get(K('gl-lire-extra'), 0), matite = store.get('gl-matite', []), colScelto = store.get('gl-matita', '');
   /* 17/12: in Cervellone la strada è lunga una volta e mezza (43 passi contro 28, mediana): lo stesso risultato paga una volta e mezza */
+  /* PRIMO GIORNO DI SCUOLA (Igor 23/12): il 1° settembre non ha voto. Dentro vale 4 perché non pesi su medie e soglie; fuori si vede solo una spunta. */
+  const PRIMO_GIORNO = k => { const P = PAGES[k]; return EDIZIONE_PRIMO_ANNO && !!P && P.q === 1 && P.day === 1 && !P.dom && !P.compito && !P.parti; };
+  const primoPaga = () => store.get('gl-primo-paga' + (opz.difficile ? '-c' : ''), 0) || 0;   /* chi l'aveva già giocato con il voto tiene le lire di allora */
   const PAGA = () => opz.difficile ? [0, 15, 30, 45, 75] : [0, 10, 20, 30, 50];
-  const lireFoglio = k => { const v = prog[k] || 0; return (PAGA()[v] || 0) + (voti[k] ? Math.round(voti[k] * 10) + (voti[k] > 10 ? 15 : 0) : 0); }, lireTot = () => PAGES.reduce((a, P, k) => a + lireFoglio(k), lireExtra + compitiLire()), lire = () => Math.max(0, lireTot() - spese), L = n => 'L.\u00a0' + n.toLocaleString(LINGUA_INTERFACCIA);
+  const lireFoglio = k => { const v = PRIMO_GIORNO(k) ? (prog[k] ? (primoPaga() || 1) : 0) : prog[k] || 0; return (PAGA()[v] || 0) + (voti[k] ? Math.round(voti[k] * 10) + (voti[k] > 10 ? 15 : 0) : 0); }, lireTot = () => PAGES.reduce((a, P, k) => a + lireFoglio(k), lireExtra + compitiLire()), lire = () => Math.max(0, lireTot() - spese), L = n => 'L.\u00a0' + n.toLocaleString(LINGUA_INTERFACCIA);
   const MATITE = [['rossa', "Red pencil", '#D8352A'], ['verde', "Green pencil", '#2E9E5B'], ['blu', "Blue pencil", '#1F5FD0'], ['arancione', "Orange pencil", '#E8771E'], ['viola', "Purple pencil", '#8E44C9']];
   /* SECONDA VETRINA (Codex 21/11): copertine del quaderno (colorano la testata, come la copertina del quaderno) e gomme buffe (diventano il tasto Cancella) */
   const COPERTINE = [['rossa', "Red cover"], ['blu', "Blue cover"], ['verde', "Green cover"]], GOMME = [['fragola', "Strawberry eraser"], ['gattino', "Kitten eraser"], ['rana', "Frog eraser"]];
@@ -3059,6 +3063,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
     if ((prog[i] || noteM[i]) && casaFogli(i)) $('cardText').insertAdjacentHTML('afterbegin', '<button type="button" class="casaB' + (noteM[i] ? ' nota' : '') + '">' + testoHTML(frase(noteM[i] ? "At home: {fatti} of 3 · remove the note" : "At home: {fatti} of 3", {fatti: Math.min(3, compiti[i] || 0)})) + '</button>');
     if (prog[i] && costrQui(i)) $('cardText').insertAdjacentHTML('afterbegin', '<button type="button" class="casaB costrB' + (noteM[i] ? ' nota' : '') + '">' + testoHTML(frase("Build your own: {n} of 3", {n: Math.min(3, compiti[i] || 0)})) + '</button>');
     { const luo = luogoFoglio(i); let extra = ''; if (luo === 'classe' && !store.get('gl-interr-vista', false)) extra = '<div class="pmv via" style="margin-bottom:8px"><img src="' + U('maestro-bravo') + '" alt=""><p><b>' + testoHTML("The teacher:") + '</b><br>“' + testoHTML("Come on, Igor. Let’s see if your maze has a way out.") + '”</p></div>';
+      if (luo === 'primo') extra = '<div class="pmv via" style="margin-bottom:8px"><img src="' + U('maestro') + '" alt=""><p>“' + testoHTML("Today we get to know each other: no marks. Show me the maze you were drawing.") + '”</p></div>';
       $('cardText').insertAdjacentHTML('afterbegin', luogoCartellino(i, luo) + extra); }
     if (!casaDeve(i)) zainoCard(P); $('card').classList.add('show'); $('cardRead').scrollTop = 0;
     if (P.nastri && !window.__senzaPuntate) avviaFest(P.q || 1, false, null, i);   /* domenica a nastri: si apre direttamente il super premio (il dito automatico gioca il foglio di ripasso sotto) */
@@ -3129,7 +3134,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
     if (ptMostrati < 0) ptMostrati = totale(); scriviPt(String(ptMostrati).padStart(6, '0')); { const aiuti = String(restanti()); if ($('nc').textContent !== aiuti) $('nc').textContent = aiuti; }
     $('prev').disabled = pi === 0; $('next').disabled = pi === PAGES.length - 1; $('undo').disabled = stack.length < 2;
     const gruppo = X => X.q ? MESI[X.q - 1][0] : "practice", f0 = firstOf(P), l0 = lastOf(P);
-    let s = '' + (f0 > 0 ? '<button type="button" class="mese" data-k="' + firstOf(PAGES[f0 - 1]) + '">◀ ' + gruppo(PAGES[f0 - 1]) + '</button>' : ''); for (let k = firstOf(P); k <= lastOf(P); k++) s += (k === firstOf(PAGES[k]) ? '<span>' + (PAGES[k].q ? MESI[PAGES[k].q - 1][0] : "practice") + ':</span>' : '') + '<button type="button" data-k="' + k + '" class="' + (k === pi ? 'now ' : '') + (prog[k] === 4 ? 'done plat' : prog[k] ? 'done' : '') + '">' + (k - firstOf(PAGES[k]) + 1) + ' ' + (PAGES[k].parti ? '<img class="catIc" src="' + U('catena-fogli') + '" alt="">' : '') + label(PAGES[k]) + (prog[k] ? ' <b>' + simboli(Math.min(3, prog[k]), prog[k] === 4) + '</b>' : '') + '</button>' + (PAGES[k].q && (k === PAGES.length - 1 || PAGES[k + 1].q !== PAGES[k].q) && meseIntero(PAGES[k].q) ? stripBonus(PAGES[k].q) : '');   /* Igor 23/11 18:00: dopo l'ultimo giorno del mese (28, 30 o 31) c'è il livello bonus */
+    let s = '' + (f0 > 0 ? '<button type="button" class="mese" data-k="' + firstOf(PAGES[f0 - 1]) + '">◀ ' + gruppo(PAGES[f0 - 1]) + '</button>' : ''); for (let k = firstOf(P); k <= lastOf(P); k++) s += (k === firstOf(PAGES[k]) ? '<span>' + (PAGES[k].q ? MESI[PAGES[k].q - 1][0] : "practice") + ':</span>' : '') + '<button type="button" data-k="' + k + '" class="' + (k === pi ? 'now ' : '') + (prog[k] === 4 && !PRIMO_GIORNO(k) ? 'done plat' : prog[k] ? 'done' : '') + '">' + (k - firstOf(PAGES[k]) + 1) + ' ' + (PAGES[k].parti ? '<img class="catIc" src="' + U('catena-fogli') + '" alt="">' : '') + label(PAGES[k]) + (prog[k] ? ' <b>' + (PRIMO_GIORNO(k) ? '✓' : simboli(Math.min(3, prog[k]), prog[k] === 4)) + '</b>' : '') + '</button>' + (PAGES[k].q && (k === PAGES.length - 1 || PAGES[k + 1].q !== PAGES[k].q) && meseIntero(PAGES[k].q) ? stripBonus(PAGES[k].q) : '');   /* Igor 23/11 18:00: dopo l'ultimo giorno del mese (28, 30 o 31) c'è il livello bonus */
     if (l0 < PAGES.length - 1) s += '<button type="button" class="mese" data-k="' + (l0 + 1) + '">' + gruppo(PAGES[l0 + 1]) + ' ▶</button>';
     if ($('dots').dataset.sig !== s) { $('dots').innerHTML = s; $('dots').dataset.sig = s; const n = $('dots').querySelector('.now'); if (n && n.scrollIntoView) n.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   }
@@ -3774,8 +3779,9 @@ function note(t, bad, ms, parlante) {
   const casaManca = k => { const P = PAGES[k]; return EDIZIONE_PRIMO_ANNO && !!P && !!casaFogli(k) && !vacanze(P) && !CASA_FESTE.has(k) && !window.__senzaPuntate && !PRIMA_SETTIMANA(k) && (compiti[k] || 0) < 3; };
   let arcOraReso = false; const arcDetto = () => { if (!arcOraReso) return ''; arcOraReso = false; return '<p><b>' + testoHTML("And the practical test rainbow is yours!") + '</b></p>'; };
   function arcDaAttesa(k) { const a = store.get(KL('gl-arc-attesa'), {}); if (!a[k]) return false; delete a[k]; store.set(KL('gl-arc-attesa'), a); if ((prog[k] || 0) !== 3) return false; prog[k] = 4; store.set(K('gl-rompi4'), prog); try { recuperaCreditoRitenta(); } catch (e) { /* si recupera al prossimo avvio */ } return true; }
-  const luogoFoglio = k => { const P = PAGES[k]; if (!EDIZIONE_PRIMO_ANNO || !P || !P.q || fest || P.dom || P.compito) return ''; if (vacanze(P) || CASA_FESTE.has(k)) return 'vacanza'; return casaDeve(k) ? 'casa' : 'classe'; };
-  const luogoNome = l => ({ classe: "Practical test", casa: "At home", vacanza: "On holiday" })[l] || '';
+  LUOGO_ICO.primo = LUOGO_ICO.classe;
+  const luogoFoglio = k => { const P = PAGES[k]; if (!EDIZIONE_PRIMO_ANNO || !P || !P.q || fest || P.dom || P.compito) return ''; if (PRIMO_GIORNO(k)) return 'primo'; if (vacanze(P) || CASA_FESTE.has(k)) return 'vacanza'; return casaDeve(k) ? 'casa' : 'classe'; };
+  const luogoNome = l => ({ classe: "Practical test", casa: "At home", vacanza: "On holiday", primo: "First day of school" })[l] || '';
   const luogoIco = l => '<svg class="luoI" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#16161D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' + LUOGO_ICO[l] + '</g></svg>';
   const giornoNome = P => { const t = new Intl.DateTimeFormat(LINGUA_INTERFACCIA, { weekday: 'long' }).format(dataDi(P)); return t.charAt(0).toLocaleUpperCase(LINGUA_INTERFACCIA) + t.slice(1); };
   const luogoCartellino = (k, l) => l ? '<div class="luogo ' + l + '">' + luogoIco(l) + '<span>' + testoHTML(frase("{giorno} · {luogo}", {giorno: giornoNome(PAGES[k]), luogo: luogoNome(l)})) + '</span></div>' : '';
@@ -3795,7 +3801,7 @@ function note(t, bad, ms, parlante) {
   const tettoTempo = (s, a) => { if (!tempoTre()) return 3; const [, b, c] = tempoLimiti(a); return s < b ? 3 : s < c ? 2 : 1; };
   let tempoEl = null, tempoSig = '';
   function tempoBarra() { if (!tempoEl) { tempoEl = document.createElement('div'); tempoEl.id = 'tempo'; tempoEl.setAttribute('role', 'timer'); tempoEl.setAttribute('aria-label', "Time"); tempoEl.innerHTML = '<span id="tempoB"></span><b id="tempoS"></b>'; $('dots').after(tempoEl); }
-    if (!lv) return; const P = PAGES[pi] || {}, niente = !!casa, via = !!fest || !!P.nastri; const s = niente || !t0 ? 0 : won ? tempoFermo : tempoFermo = Math.max(0, secondiGioco()), L = won && fineBarra?.livello === lv ? fineBarra.limiti : tempoLimiti(), fine = L[L.length - 1], sig = [pi, niente, via, L.map(x => Math.floor(x)).join(), Math.floor(s * 5), L.filter(x => s >= x).length, won].join('|'); if (sig === tempoSig) return; tempoSig = sig;
+    if (!lv) return; const P = PAGES[pi] || {}, niente = !!casa, via = !!fest || !!P.nastri || PRIMO_GIORNO(pi); const s = niente || !t0 ? 0 : won ? tempoFermo : tempoFermo = Math.max(0, secondiGioco()), L = won && fineBarra?.livello === lv ? fineBarra.limiti : tempoLimiti(), fine = L[L.length - 1], sig = [pi, niente, via, L.map(x => Math.floor(x)).join(), Math.floor(s * 5), L.filter(x => s >= x).length, won].join('|'); if (sig === tempoSig) return; tempoSig = sig;
     tempoEl.style.visibility = via ? 'hidden' : ''; tempoEl.classList.toggle('niente', niente); if (niente) { $('tempoB').innerHTML = luogoIco('casa') + testoHTML("At home, no clock"); $('tempoS').textContent = ''; return; }
     let da = 0; $('tempoB').innerHTML = L.map((x, i) => { const w = (x - da) / fine * 100; da = x; return '<i class="z' + i + (s >= x ? ' via' : '') + '" style="width:' + w.toFixed(2) + '%"><em>' + Math.floor(x) + '″</em></i>'; }).join('') + '<i class="passato" style="width:' + Math.min(100, s / fine * 100).toFixed(1) + '%"></i>'; $('tempoS').textContent = Math.floor(s) + '″'; tempoEl.classList.toggle('finito', s >= fine); }
   let tempoFermo = 0, fineBarra = null;
@@ -3818,10 +3824,27 @@ function note(t, bad, ms, parlante) {
       console.error(errore); fallimento();
     }).finally(() => { vittoriaInCorso = false; });
   }
+  function vinciPrimo(secs0) {
+    won = true; modoAtt = ''; setTimeout(astuccio, 0);
+    const lireP = lireTot(), pr = diario[pi] || {}, sec = Math.round(secs0);
+    tempoFermo = secs0; fineBarra = { livello: lv, limiti: tempoLimiti() };
+    const resi = zainoInAttesa(); resi.forEach(id => delete attUsati[id]);
+    diario[pi] = { st: 3, plat: true, primo: true, secs: sec, best: Math.min(pr.best ?? pr.secs ?? 1e9, sec), tot: (pr.tot || 0) + sec, tent: tent[pi] || 1, igor: igorF, igorTot: (pr.igorTot || 0) + igorF, att: {}, attTot: Object.assign({}, pr.attTot || {}), canc, err: 0, drawn, par, lung: top().t, lim: 0, abbai: 0, vitt: (pr.vitt || 0) + 1, platN: pr.platN || 0, prima: pr.prima || Date.now(), quando: Date.now(), mot: [], fc: null }; store.set(K('gl-diario'), diario);
+    if ((prog[pi] || 0) < 4) { prog[pi] = 4; store.set(K('gl-rompi4'), prog); }
+    try { creditoRitenta(pi); } catch (e) { /* si recupera al prossimo avvio */ }
+    $('winStars').innerHTML = ''; $('winStars').className = ''; festoni2(false);
+    $('winTitle').textContent = "There’s a way out!"; $('winWord').textContent = "No marks today";
+    const lireN = lireTot() - lireP;
+    $('winStats').innerHTML = '<img class="big" src="' + U('giancarlo-festeggia') + '" alt=""><br><b>' + testoHTML("Igor:") + '</b> “' + testoHTML("It works! Tonight I’ll draw another one, and Giancarlo will test it for me.") + '”' + (lireN > 0 ? '<br><span class="lire"><img class="salvi" src="' + U('salvadanaio') + '" alt=""> ' + testoHTML(frase("{lire} for the first day of school", {lire: '+' + L(lireN)})) + '</span>' : '');
+    rendiZaino();
+    consegna = false; $('onward').innerHTML = '<img class="ti3" src="' + U('foglio-successivo-tasto') + '" alt="">' + "Next sheet"; SFX.vinto(); hud();
+    const piVinto = pi; sblControlla(); setTimeout(() => { if (!won || pi !== piVinto) return; $('win').classList.add('show'); $('winRead').scrollTop = 0; if (sblCoda.length && !$('sbl').classList.contains('show')) sblMostra(sblCoda.shift()); }, 1700);
+  }
   function vinciFoglio(tempoVittoria) {
     if (PAGES[pi].parti && parte < PAGES[pi].parti.length - 1) { cat = cat || { drawn: 0, par: 0 }; cat.drawn += drawn; cat.par += par; parte++; won = true; try { SFX.preso(); } catch (e) { /* ok */ } anima('vittoria', cx(top().pos), cy(top().pos), cs * 2.2); const kC = pi, pC = parte, ok = () => pi === kC && parte === pC && PAGES[pi].parti;   /* se nel frattempo si cambia foglio, la catena non va avanti da sola */
       setTimeout(() => { if (!ok()) return; if (SEQ['labirinto-avanti'] && !opz.calmo) { anima('labirinto-avanti', bx + cs * lv.W / 2, by + cs * lv.H / 2, Math.min(W, H) * 0.95); setTimeout(() => { if (ok()) caricaParte(); }, SEQ['labirinto-avanti'].length * 1000 / SEQFPS * 0.55); } else { if (!opz.calmo) cv.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(88deg)', offset: 0.45 }, { transform: 'perspective(900px) rotateY(-88deg)', offset: 0.55 }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 700, easing: 'ease-in-out' }); setTimeout(() => { if (ok()) caricaParte(); }, 315); } scritta("GO ON!", 'scritta-avanti'); note(frase("Maze {fatto} of {totale}", {fatto: parte + 1, totale: PAGES[pi].parti.length}), false, 2200); }, 900); return; }
     if (cat) { drawn += cat.drawn; par += cat.par; }
+    if (PRIMO_GIORNO(pi)) return vinciPrimo(tempoVittoria ?? secondiGioco());
     won = true; modoAtt = ''; setTimeout(astuccio, 0); if (lv.finLinea) canc = 0; if (PAGES[pi].penna) {
       if (PAGES[pi].compito && voti[pi] === undefined) {
         // Il primo tratto è già registrato in gl-tentativi. Anche un foglio abbandonato al riavvio è un tentativo.
@@ -3946,11 +3969,11 @@ function note(t, bad, ms, parlante) {
       let qui = null;
       for (let i = 0; i < nd; i++) { const [x, y] = pt(i), k = ks[i], dom = w && (off + i) % 7 === 6;
         if (k === undefined) { s += '<circle cx="' + x + '" cy="' + y + '" r="18" fill="none" stroke="#CFC7B2" stroke-width="1.3" stroke-dasharray="3 4"/><text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="17" font-family="Permanent Marker,cursive" fill="' + (dom ? '#E9A9A2' : '#CFC7B2') + '">' + (i + 1) + '</text>'; continue; }
-        const p = prog[k] || 0;
+        const primoM = PRIMO_GIORNO(k) && !!prog[k], p = primoM ? 1 : prog[k] || 0;
         const data = w ? frase("{giorno} {mese}", {giorno: i + 1, mese: MESI[w - 1][0]}) : frase("Sheet {giorno}", {giorno: i + 1});
         s += '<g role="button" tabindex="0" aria-label="' + data + '" class="stop' +
           (k === prossimo ? ' next' : '') + '" data-k="' + k + '"><circle cx="' + x + '" cy="' + y + '" r="19" fill="' + (p === 4 ? 'url(#arco)' : p ? '#FFE27A' : '#FFFDF4') + '" stroke="' + (k === pi ? '#2F5283' : p ? '#fff' : '#B9B09A') + '" stroke-width="' + (k === pi ? 3.5 : p ? 3 : 1.5) + '"/><text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="18" fill="' + (dom ? '#D8352A' : p ? '#3A3320' : '#5F5848') + '">' + (i + 1) + '</text>' +
-          (p ? '<text x="' + x + '" y="' + (y + 32) + '" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="#D9A400">' + (p === 4 ? '<tspan fill="#FF5FA8">★</tspan><tspan fill="#2FBF8F">★</tspan><tspan fill="#3F8CFF">★</tspan>' : '★'.repeat(p) + '<tspan fill="#CFC7B2">' + '★'.repeat(3 - p) + '</tspan>') + '</text>' : '') + (PAGES[k].parti ? '<image href="' + U('catena-fogli') + '" x="' + (x + 7) + '" y="' + (y - 30) + '" width="24" height="24"/>' : '') + '</g>'; if (k === prossimo) qui = [x, y]; }   /* i labirinti collegati hanno la loro icona sulla mappa */
+          (p ? '<text x="' + x + '" y="' + (y + 32) + '" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="#D9A400">' + (primoM ? '<tspan fill="#2E9E5B">✓</tspan>' : p === 4 ? '<tspan fill="#FF5FA8">★</tspan><tspan fill="#2FBF8F">★</tspan><tspan fill="#3F8CFF">★</tspan>' : '★'.repeat(p) + '<tspan fill="#CFC7B2">' + '★'.repeat(primoM ? 0 : 3 - p) + '</tspan>') + '</text>' : '') + (PAGES[k].parti ? '<image href="' + U('catena-fogli') + '" x="' + (x + 7) + '" y="' + (y - 30) + '" width="24" height="24"/>' : '') + '</g>'; if (k === prossimo) qui = [x, y]; }   /* i labirinti collegati hanno la loro icona sulla mappa */
       if (qui) s += '<image class="quimat" href="../img/matitina.webp" x="' + (qui[0] + 4 - 0.175 * 58) + '" y="' + (qui[1] - 8 - 0.95 * 58) + '" width="58" height="58"/>';
       h += '<section data-q="' + w + '" data-stagione="' + (w ? ID_ST[STAG(w)] : '') + '"><h3>' + (w ? Mese(w) + ' <i>' + (w <= 4 ? Y0 : Y0 + 1) + '</i>' : "Practice") + '<span>' + testoHTML(frase("{fatti} ★ out of {totale}", {fatti: tot, totale: ks.length * 3})) + '</span></h3>' + (w ? ('<div class="sett">' + GG.map((nome,i)=>'<b'+(i===6?' class="dom"':'')+'>'+nome+'</b>').join('') + '</div>') : '') + '<svg viewBox="0 0 340 ' + (rows * 62 + 8) + '">' + s + '</svg>' +
         (w === q ? sfidaArcobaleno(q) : '') +
@@ -5025,7 +5048,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   function pagellino(k) { const P = PAGES[k], d = diario[k], v = prog[k] || 0, no = '—';
     const riga = (a, b) => '<p class="r"><span>' + a + '</span><span><b>' + (b === undefined || b === null || b === '' ? no : b) + '</b></span></p>', sez = t => '<h3>' + t + '</h3>';
     $('pglTit').textContent = where(P, k); $('pglEls').textContent = label(P);
-    let h = '<p class="pglSimb">' + simboli(Math.min(3, v), v === 4, 1) + '</p>' + (v === 4 ? "<p class=\"pglPlat\">Platinum: all rainbow!</p>" : '');
+    let h = PRIMO_GIORNO(k) ? '<p class="pglPlat">' + testoHTML("First day of school: no marks.") + '</p>' : '<p class="pglSimb">' + simboli(Math.min(3, v), v === 4, 1) + '</p>' + (v === 4 ? "<p class=\"pglPlat\">Platinum: all rainbow!</p>" : '');
     if (!d) { $('pglBody').innerHTML = h + "<p>You haven’t finished this sheet yet.</p>" + (tent[k] ? riga("Attempts so far", tent[k]) : ''); $('sum').classList.remove('show'); $('pagellino').classList.add('show'); return; }
     if (!d.plat && d.mot) h += "<div class=\"pglPerche\"><b>Why no rainbow last time:</b><br>" + perche(d).join('<br>') + '</div>';
     h += sez("The result") + riga("Points", punti[k] || 0) + (molt[k] > 1 ? riga("Speed prize at the end of the month", '+' + (molt[k] === 3 ? 100 : 50)) : '') + riga("Lire earned", L(lireFoglio(k))) + (voti[k] !== undefined ? riga("Teacher’s mark", votoScritto(voti[k])) : '') + riga("Last time", d.plat ? "rainbow" : contaSimb(Number(d.st) || 0));
@@ -5175,6 +5198,8 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   if (AMICI) $('auto').style.display = 'none';
   { const h = document.querySelector('#mapTop h2'); if (h) h.textContent = frase("Year {inizio}-{fine}", {inizio: Y0, fine: String(Y0 + 1).slice(2)}); }   /* il diario dice l'anno giusto */
   inizializzaFigurine();
+  if (!store.get('gl-primo-migra', false)) { if (EDIZIONE_PRIMO_ANNO && PRIMO_GIORNO(0)) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null), v = p && p[0]; if (!v) return; store.set('gl-primo-paga' + l, Math.min(4, v)); if (v < 4) { p[0] = 4; store.set('gl-rompi4' + l, p); } }); if (PRIMO_GIORNO(0) && prog[0]) prog[0] = 4; store.set('gl-primo-migra', true); }
+  window.__primo = { lire: () => lire(), paga: () => primoPaga(), primo: k => PRIMO_GIORNO(k) };   /* per le prove */
   if (!store.get('gl-storia-3', false)) { if (store.get('gl-intro-vista', false) && !window.__senzaPuntate) store.set('gl-intro-vista', false); store.set('gl-storia-3', true); }
   recuperaCreditoRitenta(); avvisaRitConv();
   {

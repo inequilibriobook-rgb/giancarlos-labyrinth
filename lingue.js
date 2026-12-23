@@ -28,6 +28,23 @@
     if (dove[0] !== 'it') { window.stop(); vai(dove); return; }   /* la pagina italiana si ferma qui: il gioco non parte due volte */
   }
   var ora = trova(qui);
+  /* Igor 23/12, 15:13: appena cambiata la lingua, l'ingranaggio funziona anche con il cartoncino del giorno aperto (chi ha scelto per sbaglio una lingua che non legge torna subito indietro). Vale finché quel cartoncino resta aperto. */
+  var CAMBIATA = 'labirinto-lingua-cambiata';
+  var appenaCambiata = function () {
+    var t = 0; try { t = Number(sessionStorage.getItem(CAMBIATA)) || 0; sessionStorage.removeItem(CAMBIATA); } catch (e) { /* */ }
+    if (!t || Math.abs(Date.now() - t) > 30000) return;
+    var card = document.getElementById('card'), ing = document.getElementById('ing'); if (!card || !ing) return;
+    /* mentre un cartoncino è aperto il gioco spegne tutto il resto: perciò il tasto è una copia dell'ingranaggio messa dentro il cartoncino, esattamente sopra quello vero */
+    var R = document.documentElement, visto = false, copia = document.createElement('button');
+    copia.type = 'button'; copia.id = 'ingSubito'; copia.className = 'tond'; copia.innerHTML = ing.innerHTML; copia.setAttribute('aria-label', ing.getAttribute('aria-label') || '');
+    var posa = function () { var a = ing.getBoundingClientRect(), c = card.getBoundingClientRect(); copia.style.left = (a.left - c.left) + 'px'; copia.style.top = (a.top - c.top) + 'px'; copia.style.width = a.width + 'px'; copia.style.height = a.height + 'px'; };
+    copia.addEventListener('click', function () { ing.click(); });
+    var via = function () { R.classList.remove('lingua-nuova'); copia.remove(); oss.disconnect(); window.removeEventListener('resize', posa); };
+    var guarda = function () { if (card.classList.contains('show')) { if (!visto) { visto = true; card.appendChild(copia); posa(); setTimeout(posa, 400); } } else if (visto) via(); };
+    R.classList.add('lingua-nuova'); window.addEventListener('resize', posa);
+    var oss = new MutationObserver(guarda); oss.observe(card, { attributes: true, attributeFilter: ['class'] }); guarda();
+    setTimeout(function () { if (!visto) via(); }, 8000);
+  };
   var metti = function (id, prima, dopo) {
     var mano = scelta(), auto = !mano && telefono()[0] === qui, d = document.createElement('div'), r = document.createElement('button'), s = document.createElement('div');
     d.id = id; d.className = 'lingue'; s.className = 'scelte'; s.id = id + 'Scelte';
@@ -37,7 +54,7 @@
     var voce = function (testo, attiva, fai, lingua, verso) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = testo; if (lingua && qui !== 'zh') b.lang = lingua === 'zh' ? 'zh-Hans' : lingua; b.setAttribute('aria-pressed', String(attiva));
       if (verso) b.addEventListener('pointerdown', function () { prepara(verso, true); });
-      b.addEventListener('click', function () { if (verso && verso[0] !== qui) { b.classList.add('arriva'); b.setAttribute('aria-busy', 'true'); } fai(); }); s.appendChild(b);
+      b.addEventListener('click', function () { if (verso && verso[0] !== qui) { b.classList.add('arriva'); b.setAttribute('aria-busy', 'true'); try { sessionStorage.setItem(CAMBIATA, String(Date.now())); } catch (e) { /* senza memoria resta la X */ } } fai(); }); s.appendChild(b);
     };
     voce(ora[4] + ' (' + telefono()[2] + ')', auto, function () { try { MEM.removeItem(CHIAVE); } catch (e) { /* */ } if (telefono()[0] === qui) rifai(); else vai(telefono()); }, '', telefono());
     L.forEach(function (l) { voce(l[2], !auto && l[0] === qui, function () { try { MEM.setItem(CHIAVE, l[0]); } catch (e) { /* senza memoria vale solo adesso */ } if (l[0] === qui) rifai(); else vai(l); }, l[0], l); });
@@ -55,8 +72,9 @@
     st.textContent = '.lingue button { animation:none !important; } .lingue .riga { width:100%; box-sizing:border-box; font-size:16px; gap:8px; margin:4px 0 6px; padding:5px 10px; min-height:44px; }' +
       ' .lingue .riga .ic { width:32px; height:32px; box-sizing:border-box; font-size:14px; font-weight:700; letter-spacing:0; } .lingue .riga span:nth-child(2) { flex:1 1 0; min-width:0; } .lingue .riga b { flex:0 0 auto; font-size:16px; padding:1px 10px; white-space:nowrap; border-radius:14px; }' +
       ' .lingue .scelte { display:none; grid-template-columns:1fr 1fr; gap:6px 8px; margin:2px 0 8px; } .lingue.aperto .scelte { display:grid; } .lingue .scelte button { width:auto; margin:0; padding:4px 8px; min-height:44px; font-family:inherit; font-weight:600; font-size:17px; line-height:1.15; }' +
+      ' #ingSubito { position:absolute; margin:0; padding:0; min-height:0; z-index:2; animation:none !important; box-shadow:0 0 0 3px #FFE36B, 0 0 0 5px #16161D; }' +
       ' .lingue .scelte button:first-child { grid-column:1 / -1; } .lingue .scelte button[aria-pressed="true"] { background:#2E6A4E; color:#fff; } #lingueInizio { margin-top:10px; } .lingue .scelte button.arriva { background:#FFE36B !important; color:#1B2A4E !important; } .lingue .scelte button.arriva::after { content:" …"; }';
-    document.head.appendChild(st); tutto();
+    document.head.appendChild(st); tutto(); appenaCambiata();
     /* i disegni già scaricati restano sul telefono: vedi sw.js */
     if (veloce && navigator.serviceWorker) window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register(base.replace(/da-capo\/$/, '') + 'sw.js').catch(function () { /* senza, si va come prima */ }); }, 1500); });
   });

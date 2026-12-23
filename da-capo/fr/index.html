@@ -1936,7 +1936,7 @@ const Leggibilita = (() => {
   let opzioniAttive = opzioniSalvate;
   const LIV = ['gl-zaino-on', 'gl-aiuti-extra', 'gl-finale-letto', 'gl-fig-mese-chiuso', 'gl-sbloccati', 'gl-abbattuti', 'gl-scorte', 'gl-diario', 'gl-attrezzi', 'gl-spese', 'gl-rompi4', 'gl-punti', 'gl-tentativi', 'gl-compito-base', 'gl-bonus', 'gl-molt', 'gl-voti', 'gl-aiuti-usati', 'gl-festoni', 'gl-ritenta', 'gl-ritenta-guad', 'gl-porcospino', 'gl-lire-extra', 'gl-compiti', 'gl-note'], CERVO = () => !!opzioniAttive.difficile, K = k => LIV.includes(k) && CERVO() ? k + '-c' : k;
   const VERSIONE_RECUPERO_FIGURINE = 'gl-fig-recupero-versione';
-  const KEYS = [CHIAVE_ACQUISTO, 'gl-primo-paga', 'gl-zaino-on', 'gl-aiuti-extra', 'gl-finale-letto', 'gl-voti', 'gl-compito-base', 'gl-adesivi', 'gl-fig-attesa', 'gl-fig-attesa-origini', VERSIONE_RECUPERO_FIGURINE, 'gl-fig-mese-chiuso', 'gl-festoni', 'gl-aiuti-usati', 'gl-molt', 'gl-cerv', 'gl-puntate', 'gl-regalo-lunedi', 'gl-compiti', 'gl-note', 'gl-simona-avviso', 'gl-rompi-viste', 'gl-consigli', 'gl-rompi4', 'gl-intro-vista', 'gl-punti', 'gl-tentativi', 'gl-premi', 'gl-bonus', 'gl-porcospino', 'gl-avvisi-visti', 'gl-abbattuti', 'gl-album-visti', 'gl-attrezzi', 'gl-consigli-arc', 'gl-copertina', 'gl-copertine', 'gl-diario', 'gl-gomma', 'gl-gomme', 'gl-matita', 'gl-matite', 'gl-ritenta', 'gl-ritenta-guad', 'gl-lire-extra', 'gl-sbagli-arc', 'gl-sbloccati', 'gl-scorte', 'gl-spese' ];
+  const KEYS = [CHIAVE_ACQUISTO, 'gl-primo-paga', 'gl-arc-attesa', 'gl-casa-saltate', 'gl-zaino-on', 'gl-aiuti-extra', 'gl-finale-letto', 'gl-voti', 'gl-compito-base', 'gl-adesivi', 'gl-fig-attesa', 'gl-fig-attesa-origini', VERSIONE_RECUPERO_FIGURINE, 'gl-fig-mese-chiuso', 'gl-festoni', 'gl-aiuti-usati', 'gl-molt', 'gl-cerv', 'gl-puntate', 'gl-regalo-lunedi', 'gl-compiti', 'gl-note', 'gl-simona-avviso', 'gl-rompi-viste', 'gl-consigli', 'gl-rompi4', 'gl-intro-vista', 'gl-punti', 'gl-tentativi', 'gl-premi', 'gl-bonus', 'gl-porcospino', 'gl-avvisi-visti', 'gl-abbattuti', 'gl-album-visti', 'gl-attrezzi', 'gl-consigli-arc', 'gl-copertina', 'gl-copertine', 'gl-diario', 'gl-gomma', 'gl-gomme', 'gl-matita', 'gl-matite', 'gl-ritenta', 'gl-ritenta-guad', 'gl-lire-extra', 'gl-sbagli-arc', 'gl-sbloccati', 'gl-scorte', 'gl-spese' ];
   function daCapo() {
     if (memoriaNativa) {
       const variazioni = Object.fromEntries(KEYS.flatMap(k => [[PFX+k,null],[PFX+k+'-c',null]]));
@@ -3845,7 +3845,8 @@ function note(t, bad, ms, parlante) {
     const lireP = lireTot(), pr = diario[pi] || {}, sec = Math.round(secs0);
     tempoFermo = secs0; fineBarra = { livello: lv, limiti: tempoLimiti() };
     const resi = zainoInAttesa(); resi.forEach(id => delete attUsati[id]);
-    diario[pi] = { st: 3, plat: true, primo: true, secs: sec, best: Math.min(pr.best ?? pr.secs ?? 1e9, sec), tot: (pr.tot || 0) + sec, tent: tent[pi] || 1, igor: igorF, igorTot: (pr.igorTot || 0) + igorF, att: {}, attTot: Object.assign({}, pr.attTot || {}), canc, err: 0, drawn, par, lung: top().t, lim: 0, abbai: 0, vitt: (pr.vitt || 0) + 1, platN: pr.platN || 0, prima: pr.prima || Date.now(), quando: Date.now(), mot: [], fc: null }; store.set(K('gl-diario'), diario);
+    /* chi l'aveva giocato con il voto tiene il suo pagellino di allora: si aggiornano solo tempi e conteggi (Codex, lotto 6) */
+    diario[pi] = Object.assign(pr.vitt && !pr.primo ? Object.assign({}, pr) : { st: 3, plat: true, att: {}, attTot: {}, canc, err: 0, drawn, par, lung: top().t, lim: 0, abbai: 0, platN: 0, mot: [], fc: null, igor: igorF, igorTot: 0 }, { primo: true, secs: sec, best: Math.min(pr.best ?? pr.secs ?? 1e9, sec), tot: (pr.tot || 0) + sec, tent: tent[pi] || 1, igorTot: (pr.igorTot || 0) + igorF, vitt: (pr.vitt || 0) + 1, prima: pr.prima || Date.now(), quando: Date.now() }); store.set(K('gl-diario'), diario);
     if ((prog[pi] || 0) < 4) { prog[pi] = 4; store.set(K('gl-rompi4'), prog); }
     try { creditoRitenta(pi); } catch (e) { /* si recupera al prossimo avvio */ }
     $('winStars').innerHTML = ''; $('winStars').className = ''; festoni2(false);
@@ -4881,7 +4882,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
     ["m", "Le maître", "Premier jour d’école ! Je suis votre maître. Faisons connaissance !", "maestro"],
     ["m", "Le maître", "T-Toi ! Qu’est-ce que tu dessines, au lieu d’écouter ?", "scena-scopre"],
     ["g", "Igor", "…", "scena-nasconde"],
-    ["m", "Le maître", "Tu aimes les labyrinthes ? Bien, mais tu ne suis pas la leçon.", "maestro-rosso"],
+    ["m", "Le maître", "Tu aimes les labyrinthes ? B-Bien, mais tu ne suis pas la leçon.", "maestro-rosso"],
     ["m", "Le maître", "Alors, comme punition, tu m’en feras un par jour, toute l’année.", "maestro-dito-alzato"],
     ["g", "Igor", "U-Un par jour ? Et qui me dira si on en sort vraiment ?", "giancarlo"],
     ["i", "Giancarlo", "Je les essaierai pour toi, à la maison. Je sais bien compter. Et moi aussi, j’aime les labyrinthes !", "igor-indica"],
@@ -5214,7 +5215,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   if (AMICI) $('auto').style.display = 'none';
   { const h = document.querySelector('#mapTop h2'); if (h) h.textContent = frase("Année {inizio}-{fine}", {inizio: Y0, fine: String(Y0 + 1).slice(2)}); }   /* il diario dice l'anno giusto */
   inizializzaFigurine();
-  if (!store.get('gl-primo-migra', false)) { if (EDIZIONE_PRIMO_ANNO && PRIMO_GIORNO(0)) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null), v = p && p[0]; if (!v) return; store.set('gl-primo-paga' + l, Math.min(4, v)); if (v < 4) { p[0] = 4; store.set('gl-rompi4' + l, p); } }); if (PRIMO_GIORNO(0) && prog[0]) prog[0] = 4; store.set('gl-primo-migra', true); }
+  if (!store.get('gl-primo-migra', false)) { if (EDIZIONE_PRIMO_ANNO && PRIMO_GIORNO(0)) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null), v = p && p[0]; if (!v) return; store.set('gl-primo-paga' + l, Math.min(4, v)); }); store.set('gl-primo-migra', true); }   /* il voto di allora NON si tocca: alzarlo a 4 regalava Ritenta e lire a chi aggiornava (Codex, lotto 6) */
   window.__primo = { lire: () => lire(), paga: () => primoPaga(), primo: k => PRIMO_GIORNO(k) };   /* per le prove */
   if (!store.get('gl-storia-3', false)) { if (store.get('gl-intro-vista', false) && !window.__senzaPuntate) store.set('gl-intro-vista', false); store.set('gl-storia-3', true); }
   recuperaCreditoRitenta(); avvisaRitConv();

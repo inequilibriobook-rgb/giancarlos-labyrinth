@@ -2391,6 +2391,7 @@ const Leggibilita = (() => {
   /* PRIMO GIORNO DI SCUOLA (Igor 23/12): il 1° settembre non ha voto. Dentro vale 4 perché non pesi su medie e soglie; fuori si vede solo una spunta. */
       const PRIMO_ATTIVO = EDIZIONE_PRIMO_ANNO || (typeof DEMO_SETTEMBRE !== 'undefined' && !!DEMO_SETTEMBRE);   /* anche la demo di settembre (Igor 23/12, 21:30) */
       const PRIMO_GIORNO = k => { const P = PAGES[k]; return PRIMO_ATTIVO && !!P && P.q === 1 && P.day === 1 && !P.dom && !P.compito && !P.parti; };
+      const VALUT = ks => ks.filter(k => !PRIMO_GIORNO(k));   /* i fogli con il voto: il primo giorno non entra in soglie e conti (Codex, lotti 6 e 8) */
       const primoPaga = () => store.get('gl-primo-paga' + (opz.difficile ? '-c' : ''), 0) || 0;   /* chi l'aveva già giocato con il voto tiene le lire di allora */
       const PAGA = () => opz.difficile ? [0, 15, 30, 45, 75] : [0, 10, 20, 30, 50];
   const lireFoglio = k => { const v = PRIMO_GIORNO(k) ? (prog[k] ? (primoPaga() || 1) : 0) : prog[k] || 0; return (PAGA()[v] || 0) + (voti[k] ? Math.round(voti[k] * 10) + (voti[k] > 10 ? 15 : 0) : 0); }, lireTot = () => PAGES.reduce((a, P, k) => a + lireFoglio(k), lireExtra + compitiLire()), lire = () => Math.max(0, lireTot() - spese), L = n => 'L.\u00a0' + n.toLocaleString(LINGUA_INTERFACCIA);
@@ -3599,8 +3600,8 @@ function note(t, bad, ms, parlante) {
   function periodoRitenta(c) {
     let primo = c;
     while (primo > 0 && !(PAGES[primo-1].compito && PAGES[primo-1].penna)) primo--;
-    const totale = c - primo;
-    return {totale,minimo:Math.round(totale*0.85),fatti:prog.slice(primo,c).filter(n=>n===4).length};
+    const ksP = []; for (let k = primo; k < c; k++) if (!PRIMO_GIORNO(k)) ksP.push(k); const totale = ksP.length;
+    return {totale,minimo:Math.round(totale*0.85),fatti:ksP.filter(k=>prog[k]===4).length};
   }
   function regolaRitenta(c) {
     const {totale,minimo} = periodoRitenta(c), ricevute = ritGuad[c] || 0;
@@ -3782,11 +3783,14 @@ function note(t, bad, ms, parlante) {
   let arcOraReso = false; const arcDetto = () => { if (!arcOraReso) return ''; arcOraReso = false; return '<p><b>' + testoHTML("¡Y el arcoíris de la prueba práctica es tuyo!") + '</b></p>'; };
   /* Codex, lotti 4 e 6: 1) con due schede aperte il foglio poteva restare a 3 e il segno d'attesa sparire: ora si rilegge il progresso salvato e il segno si toglie solo a cose fatte;
      2) insieme all'arcobaleno tornano i punti, il premio del primo colpo e la velocità che la vittoria perfetta avrebbe dato (prima mancavano 60 punti subito e 100 a fine mese). */
-  function arcDaAttesa(k) { const a = store.get(KL('gl-arc-attesa'), {}), r = a[k]; if (!r) return false; const fr = leggiProgresso(); fr.forEach((x, i) => { if ((x || 0) > (prog[i] || 0)) prog[i] = x; });
-    const via = () => { delete a[k]; store.set(KL('gl-arc-attesa'), a); }; if ((prog[k] || 0) === 4) { via(); return false; } if ((prog[k] || 0) !== 3) return false;
-    prog[k] = 4; store.set(K('gl-rompi4'), prog); via();
-    if (r && typeof r === 'object') { if ((r.p || 0) > (punti[k] || 0)) { punti[k] = r.p; store.set(K('gl-punti'), punti); } if (r.b && bonus[k] === undefined) { bonus[k] = r.b; store.set(K('gl-bonus'), bonus); } if ((r.m || 0) > (molt[k] || 1)) { molt[k] = r.m; store.set(K('gl-molt'), molt); } }
-    try { recuperaCreditoRitenta(); } catch (e) { /* si recupera al prossimo avvio */ } return true; }
+  function arcDaAttesa(k) { try { sincronizzaVittoriaBrowser(); } catch (e) { /* si lavora con quello che c'è */ }   /* un'altra scheda può aver vinto altri fogli: prima si rilegge tutto (Codex, lotto 8) */
+    const a = store.get(KL('gl-arc-attesa'), {}), r = a[k]; if (!r) return false; const fr = leggiProgresso(); fr.forEach((x, i) => { if ((x || 0) > (prog[i] || 0)) prog[i] = x; });
+    const era = prog[k] || 0; if (era !== 3 && era !== 4) return false;
+    let ok = true; const scrivi = (c, v) => { if (store.set(c, v) === false) ok = false; };
+    if (era === 3) { prog[k] = 4; scrivi(K('gl-rompi4'), prog); }
+    if (r && typeof r === 'object') { if ((r.p || 0) > (punti[k] || 0)) { punti[k] = r.p; scrivi(K('gl-punti'), punti); } if (r.b && bonus[k] === undefined) { bonus[k] = r.b; scrivi(K('gl-bonus'), bonus); } if ((r.m || 0) > (molt[k] || 1)) { molt[k] = r.m; scrivi(K('gl-molt'), molt); } }
+    if (ok) { delete a[k]; store.set(KL('gl-arc-attesa'), a); }   /* se una scrittura non riesce il segno resta: si riprova alla prossima prova o al prossimo avvio, senza perdere i punti */
+    if (era === 3) { try { recuperaCreditoRitenta(); } catch (e) { /* si recupera al prossimo avvio */ } } return era === 3; }
   LUOGO_ICO.primo = LUOGO_ICO.classe;
   const luogoFoglio = k => { const P = PAGES[k]; if (!EDIZIONE_PRIMO_ANNO || !P || !P.q || fest || P.dom || P.compito) return ''; if (PRIMO_GIORNO(k)) return 'primo'; if (vacanze(P) || CASA_FESTE.has(k)) return 'vacanza'; return casaDeve(k) ? 'casa' : 'classe'; };
   const luogoNome = l => ({ classe: "Prueba práctica", casa: "En casa", vacanza: "De vacaciones", primo: "Primer día de colegio" })[l] || '';
@@ -3948,13 +3952,13 @@ function note(t, bad, ms, parlante) {
     return ks.every(k => PRIMO_GIORNO(k) ? !!prog[k] : prog[k] === 4) ? ["¡Excepcional! ¡Lo nunca visto!", 'maestro-bravo'] : m >= 2.75 ? ["¡Excelente! ¡Enhorabuena, Igor!", 'maestro-bravo'] : m >= 2.25 ? ["¡Bien! Un cuaderno que funciona.", 'maestro-bravo'] : m >= 1.75 ? ["No está mal. Se puede hacer mejor.", 'maestro'] : ["S-Suficiente, Igor. Se puede hacer mejor.", 'maestro-rosso'];
   }
   /* Igor 23/11: UN livello bonus a fine mese, la grande festa a nastri. Si apre solo con almeno il 75% dei fogli del mese arcobaleno; se no resta grigio, «Chiuso per ferie». */
-  const BONUS_SOGLIA = 0.75, arcMese = ks => ks.filter(k => prog[k] === 4).length, bonusAperto = ks => arcMese(ks) >= Math.ceil(ks.length * BONUS_SOGLIA);
+  const BONUS_SOGLIA = 0.75, arcMese = ks => VALUT(ks).filter(k => prog[k] === 4).length, bonusAperto = ks => arcMese(ks) >= Math.ceil(VALUT(ks).length * BONUS_SOGLIA);
   const ksMese = w => PAGES.map((P, k) => k).filter(k => PAGES[k].q === w), meseIntero = w => !!MESI[w - 1] && ksMese(w).length >= MESI[w - 1][1];
   /* Igor 23/11 18:07: scritte pucciose, lettere sbilenche ma leggibili; «Arcobalena» coi colori dell'arcobaleno */
   function sbilenco(t, arc) { let k = 0; const AR = ['#E8231B', '#F27A00', '#E0A800', '#1FA23A', '#1E6BE6', '#8A2BE2']; return t.split(' ').map((w, wi) => '<span class="sbW">' + [...w].map(ch => { k++; const r = (Math.sin(k * 12.99 + wi * 7.3) * 43758.5) % 1, rot = (r * 16 - 8).toFixed(1), dy = ((r * 7) % 1 * 4 - 2).toFixed(1), col = arc && wi === 0 ? AR[k % 6] : ''; return '<i style="transform:rotate(' + rot + 'deg) translateY(' + dy + 'px)' + (col ? ';color:' + col : '') + '">' + ch + '</i>'; }).join('') + '</span>').join(' '); }
-  const testoBonusChiuso = ks => sbilenco("¡Arcoirisa más laberintos para desbloquear este nivel bonus!", true) + '<small>' + testoHTML(frase("hacen falta {servono} de {totale}, tienes {fatti}", {servono: Math.ceil(ks.length * BONUS_SOGLIA), totale: ks.length, fatti: arcMese(ks)})) + '</small>';
+  const testoBonusChiuso = ks => sbilenco("¡Arcoirisa más laberintos para desbloquear este nivel bonus!", true) + '<small>' + testoHTML(frase("hacen falta {servono} de {totale}, tienes {fatti}", {servono: Math.ceil(VALUT(ks).length * BONUS_SOGLIA), totale: VALUT(ks).length, fatti: arcMese(ks)})) + '</small>';
   function stripBonus(w) { const ks = ksMese(w), ap = bonusAperto(ks); return '<button type="button" class="bonusT ' + (ap ? 'aperto' : 'chiuso') + '" data-bonus="' + w + '">' + (ap ? '★ Bonus' : '🔒 Bonus') + '</button>'; }
-  function bonusTile(w, ks) { const a = arcMese(ks), serve = Math.ceil(ks.length * BONUS_SOGLIA);
+  function bonusTile(w, ks) { const a = arcMese(ks), serve = Math.ceil(VALUT(ks).length * BONUS_SOGLIA);
     return bonusAperto(ks) ? '<button type="button" class="bonusB aperto" data-bonus="' + w + '"><b>' + testoHTML("Nivel bonus") + '</b><span>' + testoHTML(frase("¡La gran fiesta {mese}! Toca para entrar.", {mese: complementoMese(w)})) + '</span></button>'
       : '<button type="button" class="bonusB chiuso" data-bonus="' + w + "\"><b>Nivel bonus</b><span class=\"sbil\">" + testoBonusChiuso(ks) + '</span></button>'; }
   function sfidaArcobaleno(q) {
@@ -4816,7 +4820,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   $('again').addEventListener('click', restart); $('hint').addEventListener('click', chiediAiutoCondiviso);
   $('prev').addEventListener('click', () => open(pi - 1)); $('next').addEventListener('click', () => open(pi + 1));
   $('mappaTop').addEventListener('click', () => showMap(PAGES[pi].q, false));   /* Igor 21/11 01:37: la mappa sta nella barra nera, accanto alle impostazioni */
-  $('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bonus) { const w = +b.dataset.bonus, ks = ksMese(w); if (!bonusAperto(ks)) { const serve = Math.ceil(ks.length * BONUS_SOGLIA); if (lv && !opz.calmo) matitaParla(null, 'pensa', 3400, testoBonusChiuso(ks)); else note(frase("Arcoirisa más laberintos para desbloquear este nivel bonus: hacen falta {servono} de {totale}, tienes {fatti}.", {servono: serve, totale: ks.length, fatti: arcMese(ks)}), true, 4500); try { SFX.no(); } catch (er) { /* ok */ } return; } avviaFest(w, !!festoni[w], () => showMap(w, true)); return; } if (b.id === 'mapBtn') showMap(PAGES[pi].q, false); else open(+b.dataset.k); });
+  $('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bonus) { const w = +b.dataset.bonus, ks = ksMese(w); if (!bonusAperto(ks)) { const serve = Math.ceil(VALUT(ks).length * BONUS_SOGLIA); if (lv && !opz.calmo) matitaParla(null, 'pensa', 3400, testoBonusChiuso(ks)); else note(frase("Arcoirisa más laberintos para desbloquear este nivel bonus: hacen falta {servono} de {totale}, tienes {fatti}.", {servono: serve, totale: ks.length, fatti: arcMese(ks)}), true, 4500); try { SFX.no(); } catch (er) { /* ok */ } return; } avviaFest(w, !!festoni[w], () => showMap(w, true)); return; } if (b.id === 'mapBtn') showMap(PAGES[pi].q, false); else open(+b.dataset.k); });
   $('cardText').addEventListener('click', e => { const b = e.target.closest('#zaino button[data-z]'); if (!b) return; const id = b.dataset.z, k = zainoSc.indexOf(id); if (k >= 0) zainoSc.splice(k, 1); else { if (zainoSc.length >= 2) zainoSc.shift(); zainoSc.push(id); } document.querySelectorAll('#zaino button[data-z]').forEach(x => x.classList.toggle('on', zainoSc.includes(x.dataset.z))); try { SFX.passo(); } catch (x) { /* ok */ } });
   function preparaZaino() {
     if (fest || !zainoSc.length) return;
@@ -5209,8 +5213,12 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   if (AMICI) $('auto').style.display = 'none';
   { const h = document.querySelector('#mapTop h2'); if (h) h.textContent = frase("Año {inizio}-{fine}", {inizio: Y0, fine: String(Y0 + 1).slice(2)}); }   /* il diario dice l'anno giusto */
   inizializzaFigurine();
+  try { Object.keys(store.get(KL('gl-arc-attesa'), {})).forEach(k => { if ((prog[+k] || 0) === 4) arcDaAttesa(+k); }); } catch (e) { /* si riprova al prossimo avvio */ }
   if (!store.get('gl-primo-migra', false)) { if (PRIMO_GIORNO(0)) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null), v = p && p[0]; if (!v) return; store.set('gl-primo-paga' + l, Math.min(4, v)); }); store.set('gl-primo-migra', true); }   /* il voto di allora NON si tocca: alzarlo a 4 regalava Ritenta e lire a chi aggiornava (Codex, lotto 6) */
-      window.__primo = { lire: () => lire(), paga: () => primoPaga(), primo: k => PRIMO_GIORNO(k) };   /* per le prove */
+      /* SOGLIE SENZA IL PRIMO GIORNO (Codex, lotto 8): bonus del mese con 22 arcobaleni su 29, Ritenta della prima settimana con 3 su 4 (tre con 4 su 4).
+         Chi ha già una partita non riceve regali dal cambio di regola: il credito che la regola nuova darebbe oggi viene solo annotato come già riconosciuto. Una volta, per i due livelli. */
+      if (!store.get('gl-primo-soglie', false)) { if (PRIMO_GIORNO(0)) { let c0 = 0; while (c0 < PAGES.length && !(PAGES[c0].compito && PAGES[c0].penna)) c0++; if (c0 < PAGES.length) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null); if (!p || typeof p !== 'object') return; const ks = []; for (let k = 0; k < c0; k++) if (!PRIMO_GIORNO(k)) ks.push(k); const fatti = ks.filter(k => p[k] === 4).length, tot = ks.length, nuovo = !tot ? 0 : fatti === tot ? 3 : fatti >= Math.round(tot * 0.85) ? 1 : 0, reg = store.get('gl-ritenta-guad' + l, {}); if (nuovo > (reg[c0] || 0)) { reg[c0] = nuovo; store.set('gl-ritenta-guad' + l, reg); } }); } store.set('gl-primo-soglie', true); }
+      window.__primo = { lire: () => lire(), paga: () => primoPaga(), primo: k => PRIMO_GIORNO(k), periodo: c => periodoRitenta(c), sogliaBonus: w => Math.ceil(VALUT(ksMese(w)).length * BONUS_SOGLIA) };   /* per le prove */
       if (!store.get('gl-storia-3', false)) { if (store.get('gl-intro-vista', false) && !window.__senzaPuntate) store.set('gl-intro-vista', false); store.set('gl-storia-3', true); }
   recuperaCreditoRitenta(); avvisaRitConv();
   {

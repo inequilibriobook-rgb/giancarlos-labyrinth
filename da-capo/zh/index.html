@@ -633,6 +633,18 @@
   #cardText .usaRit { max-width:100%; box-sizing:border-box; white-space:normal; text-align:left; line-height:1.15; }
   #cardText .usaRit img { flex:none; }
   #winStats .medP { display:block; margin:6px 4px 0; padding:6px 9px; background:#FFF6D6; border:2.5px dashed #E0A800; border-radius:12px 9px 14px 8px; color:#5A4300; }
+
+  @media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+    #wrap { max-width:min(100%, 1000px); display:grid; grid-template-columns:minmax(262px, 36%) minmax(0, 1fr); grid-template-rows:auto auto auto auto minmax(0, 1fr) auto; }
+    #wrap > #hud, #wrap > #tab, #wrap > #dots, #wrap > #tempo, #wrap > #astuccio, #wrap > #bar { grid-column:1; min-width:0; }
+    #wrap > #hud { grid-row:1; } #wrap > #tab { grid-row:2; } #wrap > #dots { grid-row:3; } #wrap > #tempo { grid-row:4; } #wrap > #astuccio { grid-row:5; align-self:center; } #wrap > #bar { grid-row:6; }
+    #wrap > canvas#cv { grid-column:2; grid-row:1 / -1; width:100%; height:100%; min-height:0; }
+    #wrap > #bolla { left:68%; } #wrap > #note { left:68%; max-width:60%; }
+    #tab { flex-wrap:wrap; justify-content:center; row-gap:0; height:auto; } #tabComandi { flex:1 0 100%; justify-content:space-evenly; } #astuccio { flex-wrap:wrap; justify-content:center; gap:4px 8px; padding:2px 4px; }
+    #wrap > #bar { flex-wrap:nowrap; gap:5px; padding-left:5px; padding-right:5px; } #bar button { flex:1 1 0; min-width:0; padding:4px 3px; font-size:14px; line-height:1.1; min-height:58px; }
+    #tab { padding-top:3px; padding-bottom:3px; } #tab #pt { font-size:22px; } #astuccio button { width:40px; height:40px; min-width:40px; min-height:40px; margin:0; } #hud { min-height:0; padding-top:3px; padding-bottom:3px; }
+  }
+  @media (max-width:350px) { #impList .riga { flex-wrap:wrap; } #impList .riga span:nth-child(2) { flex:1 1 auto; overflow-wrap:normal; } #impList .riga b { max-width:100%; overflow-wrap:normal; margin-left:auto; } }
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come “Kit di orientamento”)
@@ -1739,7 +1751,9 @@ const Leggibilita = (() => {
     $('archivioRiprova').focus();
     return;
   }
+  let salvaAvvisato = false;
   function segnalaScritturaFallita(errore) {
+    if (!errore.archivioNativo && !salvaAvvisato) { salvaAvvisato = true; setTimeout(() => { try { note("手机不让我保存：现在的成绩可能会丢失。请清出一些空间。", true, 9000); } catch (e) { salvaAvvisato = false; } }, 1200); }
     if (!errore.archivioNativo || $('archivioScritturaFallita')) return;
     memoriaNativa.blocca();
     const pannello=creaAvvisoArchivio('archivioScritturaFallita','archivioRiprovaScrittura',"保存失败",
@@ -1824,8 +1838,10 @@ const Leggibilita = (() => {
     'gl-zaino-on', 'gl-zaino-on-c', 'gl-porcospino', 'gl-porcospino-c',
     'gl-adesivi', 'gl-matite', 'gl-matita', 'gl-copertine', 'gl-copertina', 'gl-gomme', 'gl-gomma',
     'gl-ritenta','gl-ritenta-c','gl-voti','gl-voti-c','gl-compito-base','gl-compito-base-c',
-    'gl-ritenta-guad','gl-ritenta-guad-c','gl-lire-extra','gl-lire-extra-c','gl-regalo-lunedi'
+    'gl-ritenta-guad','gl-ritenta-guad-c','gl-lire-extra','gl-lire-extra-c','gl-regalo-lunedi',
+    'gl-rompi4','gl-rompi4-c','gl-punti','gl-punti-c','gl-bonus','gl-bonus-c','gl-molt','gl-molt-c','gl-arc-attesa','gl-arc-attesa-c'
   ]);
+  const CAMPI_ARCO = ['gl-rompi4','gl-punti','gl-bonus','gl-molt','gl-arc-attesa'];   /* arcobaleno in attesa: cinque chiavi, una scrittura sola */
   function campoRegistroValido(chiave, v) {
     if (!CAMPI_ACQUISTO.has(chiave)) return false;
     switch (chiave.replace(/-c$/, '')) {
@@ -1840,6 +1856,9 @@ const Leggibilita = (() => {
       case 'gl-scorte': return oggettoSalvato(v) &&
         Object.entries(v).every(([id,n]) => codiceSalvato(id) && contatoreValido(n));
       case 'gl-zaino-on': return Array.isArray(v) && v.every(id => ZAINO.includes(id));
+      case 'gl-rompi4': return !!v && typeof v === 'object' && Object.entries(v).every(([foglio,n]) => chiaveIndicizzata(foglio) && (n === null || contatoreValido(n) && n <= 4));
+      case 'gl-punti': case 'gl-bonus': case 'gl-molt': return oggettoSalvato(v) && Object.entries(v).every(([foglio,n]) => chiaveIndicizzata(foglio) && contatoreValido(n));
+      case 'gl-arc-attesa': return oggettoSalvato(v) && Object.entries(v).every(([foglio,r]) => chiaveIndicizzata(foglio) && (contatoreValido(r) || oggettoSalvato(r) && ['p','b','m'].every(c => r[c] === undefined || contatoreValido(r[c]))));
       case 'gl-regalo-lunedi': return Array.isArray(v) && v.every(n => Number.isInteger(n) && n >= 0 && n < 366);
       case 'gl-porcospino': return oggettoSalvato(v) &&
         Object.entries(v).every(([foglio,punti]) => chiaveIndicizzata(foglio) && contatoreValido(punti));
@@ -1860,6 +1879,10 @@ const Leggibilita = (() => {
         const suffisso = Object.hasOwn(dato, 'gl-compiti-c') ? '-c' : '';
         return coppie.length === 2 && Object.hasOwn(dato, 'gl-compiti'+suffisso) &&
           Object.hasOwn(dato, 'gl-note'+suffisso) ? dato : null;
+      }
+      if (coppie.some(([k]) => CAMPI_ARCO.includes(k.replace(/-c$/, '')))) {
+        const suffisso = Object.hasOwn(dato, 'gl-arc-attesa-c') ? '-c' : '';
+        return coppie.length === CAMPI_ARCO.length && CAMPI_ARCO.every(k => Object.hasOwn(dato, k+suffisso)) ? dato : null;
       }
       // Il Ritenta registra insieme il credito e il relativo guadagno o riscatto.
       if (coppie.some(([chiave]) => /^gl-(ritenta|ritenta-guad|voti|compito-base|lire-extra)(-c)?$/.test(chiave))) {
@@ -2719,7 +2742,7 @@ const Leggibilita = (() => {
     else if (id === 'temperino') { if (lv.punta && S.mina > 0) { const T = Object.assign({}, S); T.mina = Math.max(0, (S.mina || 0) - 5); if (!registraUso(id)) return; stack[stack.length - 1] = T; if (avvisoGrande('che-punta', 3)) scritta("笔尖好尖！", 'scritta-che-punta', 1700, 'fiera'); const recuperati = Math.min(S.mina, 5); notaDi('temperino-punta', frase(formaPlurale(recuperati, {one: "笔尖还能多用 {n} 步。", other: "笔尖还能多用 {n} 步。"}), {n: recuperati})); } else if (canc > 0) { if (!registraUso(id)) return; canc--; if (!canc) drawn = top().t; scritta("笔尖好尖！", 'scritta-che-punta'); notaDi('temperino-cancellatura', canc ? frase(formaPlurale(canc, {one: "少算一次擦除！还剩 {n} 次。", other: "少算一次擦除！还剩 {n} 次。"}), {n: canc}) : "少算一次擦除！"); } else { notaDi('temperino-inutile', "你没有擦除过：卷笔刀先留着。", true, 3000); return; } hud(); }
     else if (id === 'clessidra') { if (!t0) { note("等秒表开始走。", true, 3000); return; }
       { const no = tempoInutile(id); if (no) { note(no, true, 4000); return; } }
-      const ora = oraGioco(), prima = (ora - t0) / 1000; if (prima < RECUPERO()) { note(frase("玩够 {durata} 后再用。", {durata: durataSecondi(RECUPERO())}), true, 3500); return; } if (!registraUso(id)) return; t0 = Math.min(ora, t0 + RECUPERO() * 1000); const dopo = (ora - t0) / 1000; const guadagnati = Math.round(prima - dopo); scritta(frase(formaPlurale(guadagnati, {one: "+{n} 秒！", other: "+{n} 秒！"}), {n: guadagnati})); note(frase("时钟回到 {durata}。彩虹时限 {limite}。", {durata: durataSecondi(Math.round(dopo)), limite: durataSecondi(Math.round(limArc()))}), false, 5000); }
+      const ora = oraGioco(), prima = (ora - t0) / 1000; if (prima < RECUPERO()) { note(frase("玩够 {durata} 后再用。", {durata: durataSecondi(RECUPERO())}), true, 3500); return; } if (!registraUso(id)) return; t0 = Math.min(ora, t0 + RECUPERO() * 1000); const dopo = (ora - t0) / 1000; const guadagnati = Math.round(prima - dopo); scritta(frase(formaPlurale(guadagnati, {one: "+{n} 秒！", other: "+{n} 秒！"}), {n: guadagnati})); { const lim = limArc(), arco = premioPrevisto(Math.min(dopo, lim - 1e-6), lim) === 4 && dopo < lim, T = (tempoTre() ? tempoLimiti(lim) : [lim]).find(x => dopo < x && premioPrevisto(x - 1e-6, lim) > premioPrevisto(x, lim)) || lim; note(arco ? frase("时钟回到 {durata}。彩虹时限 {limite}。", {durata: durataSecondi(Math.round(dopo)), limite: durataSecondi(Math.round(lim))}) : frase("时间回到 {durata}。在 {limite} 内完成，奖励更高。", {durata: durataSecondi(Math.round(dopo)), limite: durataSecondi(Math.floor(T))}), false, 5000); }; }
     else if (id === 'occhiali') { const celleVisibili = vicoliVeri(S); if (!celleVisibili.length) { occhiali = null; note("这里没有死胡同：眼镜先留着。", true, 3500); return; } if (!registraUso(id)) return; occhiali = { celle: celleVisibili, t0: performance.now() }; note("死胡同变灰，持续 8 秒。"); }
     else if (id === 'sveglia') { if (!t0) { note("等秒表开始走。", true, 3000); return; } { const no = tempoInutile(id); if (no) { note(no, true, 4000); return; } } const secondi = opz.difficile ? 10 : 12;
       const inizio = oraGioco();
@@ -3852,10 +3875,10 @@ function note(t, bad, ms, parlante) {
   function arcDaAttesa(k) { try { sincronizzaVittoriaBrowser(); } catch (e) { return false; /* senza dati sicuri non si scrive niente: si riprova dopo (Codex, lotto 9) */ }   /* un'altra scheda può aver vinto altri fogli: prima si rilegge tutto (Codex, lotto 8) */
     const a = store.get(KL('gl-arc-attesa'), {}), r = a[k]; if (!r) return false; const fr = leggiProgresso(); fr.forEach((x, i) => { if ((x || 0) > (prog[i] || 0)) prog[i] = x; });
     const era = prog[k] || 0; if (era !== 3 && era !== 4) return false;
-    let ok = true; const scrivi = (c, v) => { if (store.set(c, v) === false) ok = false; };
-    if (era === 3) { prog[k] = 4; scrivi(K('gl-rompi4'), prog); }
-    if (r && typeof r === 'object') { if ((r.p || 0) > (punti[k] || 0)) { punti[k] = r.p; scrivi(K('gl-punti'), punti); } if (r.b && bonus[k] === undefined) { bonus[k] = r.b; scrivi(K('gl-bonus'), bonus); } if ((r.m || 0) > (molt[k] || 1)) { molt[k] = r.m; scrivi(K('gl-molt'), molt); } }
-    if (ok) { delete a[k]; store.set(KL('gl-arc-attesa'), a); }   /* se una scrittura non riesce il segno resta: si riprova alla prossima prova o al prossimo avvio, senza perdere i punti */
+    const pr = [...prog], pu = {...punti}, bo = {...bonus}, mo = {...molt}, resto = {...a}; delete resto[k]; pr[k] = 4;
+    if (r && typeof r === 'object') { if ((r.p || 0) > (pu[k] || 0)) pu[k] = r.p; if (r.b && bo[k] === undefined) bo[k] = r.b; if ((r.m || 0) > (mo[k] || 1)) mo[k] = r.m; }
+    if (!registraEconomia({[K('gl-rompi4')]: Array.from(pr, x => x ?? null), [K('gl-punti')]: pu, [K('gl-bonus')]: bo, [K('gl-molt')]: mo, [KL('gl-arc-attesa')]: resto})) return false;   /* niente a metà: il segno resta e si riprova al prossimo avvio */
+    prog[k] = 4; punti = pu; bonus = bo; molt = mo;
     if (era === 3) { try { recuperaCreditoRitenta(); } catch (e) { /* si recupera al prossimo avvio */ } } return era === 3; }
   LUOGO_ICO.primo = LUOGO_ICO.classe;
   const luogoFoglio = k => { const P = PAGES[k]; if (!EDIZIONE_PRIMO_ANNO || !P || !P.q || fest || P.dom) return ''; if (P.compito) return casaDeve(k) ? 'casa' : ''; if (PRIMO_GIORNO(k)) return 'primo'; if (vacanze(P) || CASA_FESTE.has(k)) return 'vacanza'; return casaDeve(k) ? 'casa' : 'classe'; };

@@ -2059,7 +2059,7 @@ const Leggibilita = (() => {
     casaMostra('<p>' + testoHTML("Salvataggio non riuscito") + '</p>', "Riprova", riprova);
   }
   const noteMese = q => Object.keys(noteM).filter(k => PAGES[k] && PAGES[k].q === q).length, aiutiPersi = q => Math.floor(noteMese(q) / 3), compitiLire = () => Object.values(compiti).reduce((a, n) => a + Math.min(3, n) * COMPITO_LIRE, 0);
-  let fest = null, festoni = store.get(K('gl-festoni'), {}), lirePunti = store.get(K('gl-lire-punti'), 0);   /* lire avanzate a fine anno diventate punti (Igor 24/12) */
+  let fest = null, festoni = store.get(K('gl-festoni'), {}), lirePunti = store.get(K('gl-lire-punti'), 0); const LIRE_A_PUNTO = 10, puntiLire = () => Math.ceil(lirePunti / LIRE_A_PUNTO);   /* lire avanzate a fine anno diventate punti (Igor 24/12); lirePunti = lire convertite in tutto */
   // ---------- LA COLLEZIONE DEGLI ADESIVI (Igor, 20/11 ore 12:04-12:51) ----------
   // [immagine, nome, quando si vince]: un elemento (lo vinci finendo un foglio che lo contiene) · 'n3' = dopo tre fogli finiti · 'mese' = a mese finito · 'nov' = da novembre (arriva Cecilia)
   // Igor (20/11 ore 13:25): i PERSONAGGI sono il premio enorme. Si sbloccano solo ogni 3 mesi tutti arcobaleno ('arc3' = 3 mesi interi arcobaleno, 'arc6' = 6…): Giancarlo, poi Igor, il maestro, Cecilia. Più avanti anche altri compagni di scuola.
@@ -2284,7 +2284,7 @@ const Leggibilita = (() => {
       mostraAlbum(undefined,ancora);
     }
   });
-  const totale = () => Math.max(0, totaleLordo() - NOTA_PUNTI * Object.keys(noteM).length), totaleLordo = () => lirePunti + Object.values(abbT()).reduce((a, v) => a + v * 25, 0) + Object.keys(porcoPuntiT()).reduce((a, k) => a + porcoPuntiT()[k], 0) + Object.keys(festoni).reduce((a, k) => a + festoni[k], 0) + Object.keys(punti).reduce((a, k) => a + punti[k], 0) + Object.keys(bonus).reduce((a, k) => a + (bonus[k] || 0), 0) + MESI.reduce((a, m, w) => a + (completo(w + 1) ? bonusMese(w + 1).extraDopo : 0), 0);
+  const totale = () => Math.max(0, totaleLordo() - NOTA_PUNTI * Object.keys(noteM).length), totaleLordo = () => puntiLire() + Object.values(abbT()).reduce((a, v) => a + v * 25, 0) + Object.keys(porcoPuntiT()).reduce((a, k) => a + porcoPuntiT()[k], 0) + Object.keys(festoni).reduce((a, k) => a + festoni[k], 0) + Object.keys(punti).reduce((a, k) => a + punti[k], 0) + Object.keys(bonus).reduce((a, k) => a + (bonus[k] || 0), 0) + MESI.reduce((a, m, w) => a + (completo(w + 1) ? bonusMese(w + 1).extraDopo : 0), 0);
   let AC = null, suono = store.get('gl-suono', true);
   // IMPOSTAZIONI (Igor 19:48: "il menu impostazioni deve essere completo"): audio, grafica, testo, informazioni
   const opz = Object.assign({ notte: false, calmo: false, testo: 1, vibra: true, vol: 1, difficile: false }, opzioniSalvate);
@@ -5197,19 +5197,18 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   $('nota').addEventListener('click', cambiaMusica); $('fx').addEventListener('click', cambiaFx); $('impList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) toccoImp(b.dataset.k); }); applicaOpz();
   // L'ultimo foglio chiude la storia. Il calendario conserva tutti i fogli rigiocabili.
   const ultimoFoglio = () => EDIZIONE_PRIMO_ANNO && pi === PAGES.length - 1;
-  const LIRE_A_PUNTO = 10;
   function finaleLire(consegnaAgosto) {   /* nel cartoncino del Gran finale: quante lire avanzano e che cosa farne */
     const d = $('finaleLire'), n = lire(); if (!d) return;
-    d.innerHTML = n > 0 ? '<img src="' + U('salvadanaio') + '" alt=""><p><b>' + testoHTML(frase("Nel salvadanaio ti restano {lire} lire.", {lire: n.toLocaleString(LINGUA_INTERFACCIA)})) + '</b><br><small>' + testoHTML("10 lire = 1 punto") + '</small></p><div class="lfT"><button type="button" id="lfConta">' + testoHTML("Trasformale in punti") + '</button><button type="button" id="lfCart">' + testoHTML("Prima in cartoleria") + '</button></div>' : lirePunti ? '<img src="' + U('salvadanaio') + '" alt=""><p><b>' + testoHTML(frase("Lire diventate punti: +{punti}", {punti: lirePunti.toLocaleString(LINGUA_INTERFACCIA)})) + '</b></p>' : '';
+    d.innerHTML = n > 0 ? '<img src="' + U('salvadanaio') + '" alt=""><p><b>' + testoHTML(frase("Nel salvadanaio ti restano {lire} lire.", {lire: n.toLocaleString(LINGUA_INTERFACCIA)})) + '</b><br><small>' + testoHTML("10 lire = 1 punto") + '</small></p><div class="lfT"><button type="button" id="lfConta">' + testoHTML("Trasformale in punti") + '</button><button type="button" id="lfCart">' + testoHTML("Prima in cartoleria") + '</button></div>' : lirePunti ? '<img src="' + U('salvadanaio') + '" alt=""><p><b>' + testoHTML(frase("Lire diventate punti: +{punti}", {punti: puntiLire().toLocaleString(LINGUA_INTERFACCIA)})) + '</b></p>' : '';
     if (!n) return;
     $('lfConta').onclick = () => contaLire(consegnaAgosto);
     $('lfCart').onclick = () => { $('finale').classList.remove('show'); mostraCart(); const oss = new MutationObserver(() => { if ($('cart').classList.contains('show')) return; oss.disconnect(); if (!veli()) mostraFinale(consegnaAgosto); }); oss.observe($('cart'), {attributes: true, attributeFilter: ['class']}); };
   }
   function contaLire(consegnaAgosto) { inOrdineCasa(() => {
     lirePunti = store.get(K('gl-lire-punti'), 0);
-    const prima = totale(), n = lire(), g = Math.ceil(n / LIRE_A_PUNTO); if (n <= 0 || $('contaLire').classList.contains('show')) return finaleLire(consegnaAgosto);
-    if (!registraEconomia({[K('gl-spese')]: spese + n, [K('gl-lire-punti')]: lirePunti + g})) { $('finale').classList.remove('show'); return erroreCasa(() => mostraFinale(consegnaAgosto)); }
-    spese += n; lirePunti += g; const dopo = totale();   /* già salvato: da qui in poi è solo spettacolo */
+    const prima = totale(), n = lire(), g = Math.ceil((lirePunti + n) / LIRE_A_PUNTO) - puntiLire(); if (n <= 0 || $('contaLire').classList.contains('show')) return finaleLire(consegnaAgosto);
+    if (!registraEconomia({[K('gl-spese')]: spese + n, [K('gl-lire-punti')]: lirePunti + n})) { $('finale').classList.remove('show'); return erroreCasa(() => mostraFinale(consegnaAgosto)); }
+    spese += n; lirePunti += n; const dopo = totale();   /* già salvato: da qui in poi è solo spettacolo */
     const v = $('contaLire'), eP = $('contaPt'), eL = $('contaL'), salvi = $('contaSalvi'), vai = $('contaVai'), num = x => x.toLocaleString(LINGUA_INTERFACCIA);
     v.classList.remove('fine'); $('contaFatto').textContent = ''; eP.textContent = num(prima); eL.textContent = num(n); $('finale').classList.remove('show'); v.classList.add('show');
     const durata = opz.calmo ? 900 : Math.min(7500, 4800 + n * 0.4), t0c = performance.now() + (opz.calmo ? 0 : 700); let finito = false, onda = 0, tic = 0;

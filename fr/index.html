@@ -616,6 +616,7 @@
   #cardText .medR.on img { width:34px; height:34px; vertical-align:middle; }
   #cardText .usaRit { max-width:100%; box-sizing:border-box; white-space:normal; text-align:left; line-height:1.15; }
   #cardText .usaRit img { flex:none; }
+  #winStats .medN { border:2.5px solid #1FA23A !important; background:#E9F7EE !important; color:#14532D !important; } #winStats .medN img { width:30px; height:30px; vertical-align:middle; }
   #winStats .medP { display:block; margin:6px 4px 0; padding:6px 9px; background:#FFF6D6; border:2.5px dashed #E0A800; border-radius:12px 9px 14px 8px; color:#5A4300; }
 
   @media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
@@ -3948,7 +3949,7 @@ function note(t, bad, ms, parlante) {
       const consegnato = (PAGES[pi].compito && PAGES[pi].penna && voti[pi] !== undefined) || medProvaOra;   /* Igor 23/11: il compito in classe si consegna una volta sola: rifacendolo voto, stelline e punti NON cambiano */
     if (val > (prog[pi] || 0) && !consegnato) { prog[pi] = val; store.set(K('gl-rompi4'), prog); }
     if (senzaProve && (prog[pi] || 0) < 4) { const a = store.get(KL('gl-arc-attesa'), {}); if (!a[pi]) { a[pi] = 1; store.set(KL('gl-arc-attesa'), a); } setTimeout(() => note("Arc-en-ciel en attente : essaie les trois labyrinthes à la maison et il est à toi.", false, 5200), 1700); }
-    const rit = creditoRitenta(pi), ritC = prendiRitConv(); if (rit) setTimeout(() => { scritta(frase("+{n} MÉDAILLE !", {n: rit})); notaDi('maestro-ritenta', frase("Encore trois nouvelles feuilles finies : +{n} médaille pour retenter une feuille (tu en as {totale}).", {n: rit, totale: ritenta}), false, 4200); }, 1600);
+    const rit = creditoRitenta(pi), ritC = prendiRitConv(); 
     $('winStars').innerHTML = [0, 1, 2].map(i => '<i class="' + (i < st ? 'piena' : 'vuota') + '" style="animation-delay:' + (0.2 + i * 0.24) + 's">' + (opz.difficile ? STE(i >= st ? 'stella-vuota' : plat ? 'stella-arcobaleno' : 'stellina-giallo') : i >= st ? FIO('#E4DCC6') : plat ? FIOARC() : FIO('#E9A400')) + '</i>').join(''); $('winStars').className = plat ? 'plat' : ''; festoni2(plat); $('winWord').innerHTML = plat ? '<img class="scr" src="' + U('scritta-p-perfetto') + "\" alt=\"Parfait !\">" : ["Passable", "Bravo !", "Excellent !"][st - 1];
     const P = PAGES[pi], secs = secs0, quick = secs < (12 + par * 1.2) * tempoGrande(), end = intero && !eraFinito && PAGES.every((X, k) => !inQ(k) || prog[k]);
     // le battute di Giancarlo seguono il voto: entusiasta solo con tre stelline, festa solo con l'arcobaleno
@@ -3973,10 +3974,11 @@ function note(t, bad, ms, parlante) {
     rendiZaino();
     const premiParziali = premiMeseParziale(pi,end,()=>adesNuovi(P,P.q));
     if (premiParziali.length) $('winStats').insertAdjacentHTML('beforeend',testoPremiParziali(premiParziali));
-    if (medProvaOra) $('winStats').querySelectorAll('b.pp').forEach(e => { const br = e.previousElementSibling; if (br && br.tagName === 'BR') br.remove(); e.remove(); });   /* per prova i punti non si prendono: non si annunciano */
+    if (rit) $('winStats').insertAdjacentHTML('beforeend', '<span class="rec medP medN"><img src="' + U('medaglietta') + '" alt=""> ' + testoHTML(frase("+{n} médaille : tu en as {totale}", {n: rit, totale: ritenta})) + '</span>');
+      if (medProvaOra) $('winStats').querySelectorAll('b.pp').forEach(e => { const br = e.previousElementSibling; if (br && br.tagName === 'BR') br.remove(); e.remove(); });   /* per prova i punti non si prendono: non si annunciano */
       if (medProvaOra) $('winStats').insertAdjacentHTML('beforeend', '<span class="rec medP">' + testoHTML("Joué pour t’exercer : ta note reste celle d’avant.") + '</span>'); else if (medPagata && val <= medPrima) $('winStats').insertAdjacentHTML('beforeend', '<span class="rec medP">' + testoHTML("Médaille utilisée : tu gardes ta meilleure note.") + '</span>');
       consegna = end; $('onward').innerHTML = '<img class="ti3" src="' + U('foglio-successivo-tasto') + '" alt="">' + (ultimoFoglio() ? "Grand final" : end ? "Rendre au maître" : pi === PAGES.length - 1 ? "Retour au début" : "Feuille suivante"); SFX.vinto(); const ptPrima = ptMostrati, ptDopo = totale() - (end ? bonusMese(P.q).extraDopo : 0); // a mese appena finito i bonus li aggiunge la pagella, con le barre
-    const piVinto = pi; sblControlla(); setTimeout(() => { if (!won || pi !== piVinto) return; /* nel frattempo hai cambiato foglio: niente cartoncino */ $('win').classList.add('show'); $('winRead').scrollTop = 0; if (sblCoda.length && !window.__senzaPuntate) setTimeout(() => { if (won && !casa && !$('casaD').classList.contains('show') && sblCoda.length && !$('sbl').classList.contains('show')) sblMostra(sblCoda.shift()); }, 1700); if (ptDopo > ptPrima) setTimeout(() => vola($('winStars'), $('pt'), 9, () => { const t1 = performance.now(), conta = () => { const k = Math.min(1, (performance.now() - t1) / 600); ptMostrati = Math.round(ptPrima + (ptDopo - ptPrima) * k); scriviPt(String(ptMostrati).padStart(6, '0')); if (k < 1) requestAnimationFrame(conta); }; conta(); SFX.pop(); }), 350);
+    const piVinto = pi; sblControlla(); setTimeout(() => { if (!won || pi !== piVinto) return; /* nel frattempo hai cambiato foglio: niente cartoncino */ $('win').classList.add('show'); $('winRead').scrollTop = 0; if (sblCoda.length && !window.__senzaPuntate) setTimeout(() => { if (won && !casa && !$('casaD').classList.contains('show') && sblCoda.length && !$('sbl').classList.contains('show')) sblMostra(sblCoda.shift()); }, 1700); if (ptDopo > ptPrima) setTimeout(() => vola($('winStars'), $('pt'), 6, () => { const t1 = performance.now(), conta = () => { const k = Math.min(1, (performance.now() - t1) / 600); ptMostrati = Math.round(ptPrima + (ptDopo - ptPrima) * k); scriviPt(String(ptMostrati).padStart(6, '0')); if (k < 1) requestAnimationFrame(conta); }; conta(); SFX.pop(); }), 350);
       }, 500);
   }
   // --- la mappa: il sentiero dei fogli, settimana per settimana; a quaderno finito c'è il giudizio del maestro ---

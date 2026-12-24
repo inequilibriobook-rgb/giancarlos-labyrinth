@@ -678,6 +678,10 @@
   #adesImg.cornice { border-radius:22px; background:radial-gradient(circle at 50% 42%, #FFFDF2 40%, #FFF0BA); box-shadow:0 0 0 6px #F5CB3C, 0 0 0 9px #A87708, 0 0 0 15px #FFE98A, 0 0 0 17.5px #A87708, 0 12px 0 17px rgba(0,0,0,.3); } #adesImg.cornice::before { z-index:-1; } #adesImg.cornice img { width:86%; height:86%; } #ades.mirare #adesImg.cornice { width:min(74vw, 50vh, 640px); height:min(74vw, 50vh, 640px); margin:24px 0 36px; }
   #adesCor { min-height:0; display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:6px; }  #adesCorB { max-width:86vw; white-space:normal; } #adesCorB:disabled { opacity:.75; } #adesCorN { color:#FFE3A0; font-size:15px; text-align:center; padding:0 12px; }
   .cartSp.corSp { margin-top:8px; }
+
+  /* ritocchi dalla revisione di Codex (GRA-04, GRA-07) */
+  #tempoB .via em { opacity:1; color:#101010; }
+  @media (max-width:350px) { html.scritteGrandi #cart .art { grid-template-columns:46px minmax(0,1fr) auto; grid-template-areas:"tit tit tit" "ai bt bt" "txt txt txt"; } html.scritteGrandi #cart .art button { justify-self:end; } html.scritteGrandi #cart .art .atit { text-align:left; } }
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come « Kit di orientamento »)
@@ -2352,7 +2356,7 @@ const Leggibilita = (() => {
   function vistaDomanda() { if (!lv || !lv.domanda) { vista = null; return; } const g = lv.domanda.giusta, h = k => hash(pi * 53 + g * 7 + k);
     if (!opz.difficile) { const b = Math.min(2 + Math.floor(h(3) * 8), Math.max(1, g - 1)); vista = h(1) < 0.5 && g >= 3 ? { testo: (g - b) + ' + ' + b, k: 1 } : { testo: (g + b) + ' − ' + b, k: 1 }; }
     else { const f = g > 20 ? 2 + Math.floor(h(4) * 3) : 3 + Math.floor(h(4) * 7); vista = h(5) < 0.5 ? { testo: g + ' × ' + f, k: f } : { testo: (g * f) + ' : ' + f, k: 1 }; } }
-  function applicaOpz() { $('tab').classList.toggle('cervellone', opz.difficile); const mo = $('modo'); if (mo) { mo.textContent = opz.difficile ? "CERVEAU" : "NOVICE"; mo.className = opz.difficile ? 'cerv' : 'piv'; } document.documentElement.classList.toggle('notte', opz.notte); document.documentElement.classList.toggle('calmo', opz.calmo); document.documentElement.style.setProperty('--z', [0.88, 1, 1.15][opz.testo]); if (musOut) musOut.gain.value = [0.45, 1, 1.9][opz.vol]; }
+  function applicaOpz() { $('tab').classList.toggle('cervellone', opz.difficile); const mo = $('modo'); if (mo) { mo.textContent = opz.difficile ? "CERVEAU" : "NOVICE"; mo.className = opz.difficile ? 'cerv' : 'piv'; } document.documentElement.classList.toggle('notte', opz.notte); document.documentElement.classList.toggle('calmo', opz.calmo); document.documentElement.style.setProperty('--z', [0.88, 1, 1.15][opz.testo]); document.documentElement.classList.toggle('scritteGrandi', opz.testo === 2); if (musOut) musOut.gain.value = [0.45, 1, 1.9][opz.vol]; }
   function vibra(ms) { if (opz.vibra && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* niente */ } } }
   function bip(f, d, tipo, v, quando) { if (!suono) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (quando || 0); o.type = tipo || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) { /* senza audio */ } }
   // MUSICA DI SOTTOFONDO (Igor 19:44): leggera, d'ambiente, separata dagli effetti. Originale: un arpeggio lento su quattro accordi, suonato dal telefono.
@@ -3597,7 +3601,7 @@ function note(t, bad, ms, parlante) {
     }
     return attivo;
   }
-  const focalizzabili = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+  const focalizzabili = 'button:not([disabled]), summary, a[href], [tabindex]:not([tabindex="-1"])';
   const puoRicevereFocus = el => Boolean(el?.isConnected && el.getClientRects().length &&
     !el.closest('[inert]') && !el.disabled && getComputedStyle(el).visibility === 'visible');
   const comandiDialogo = dialogo => [...dialogo.querySelectorAll(focalizzabili)].filter(puoRicevereFocus);
@@ -3668,7 +3672,7 @@ function note(t, bad, ms, parlante) {
       } else if (e.key === 'Escape' && annullabili.has(dialogo.id)) {
         e.preventDefault();
         $(azioniDialogo[dialogo.id])?.click();
-      } else if (e.key === 'Enter' && !e.target.closest?.('button, a[href], [role="button"]')) {
+      } else if (e.key === 'Enter' && !e.target.closest?.('button, summary, a[href], [role="button"]')) {
         e.preventDefault();
         $(azioniDialogo[dialogo.id])?.click();
       }

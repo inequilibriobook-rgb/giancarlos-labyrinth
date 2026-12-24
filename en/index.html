@@ -1828,6 +1828,7 @@ const Leggibilita = (() => {
     'gl-adesivi', 'gl-matite', 'gl-matita', 'gl-copertine', 'gl-copertina', 'gl-gomme', 'gl-gomma',
     'gl-ritenta','gl-ritenta-c','gl-voti','gl-voti-c','gl-compito-base','gl-compito-base-c',
     'gl-ritenta-guad','gl-ritenta-guad-c','gl-lire-extra','gl-lire-extra-c','gl-regalo-lunedi',
+    'gl-primo-migra','gl-primo-paga','gl-primo-paga-c',
     'gl-rompi4','gl-rompi4-c','gl-punti','gl-punti-c','gl-bonus','gl-bonus-c','gl-molt','gl-molt-c','gl-arc-attesa','gl-arc-attesa-c'
   ]);
   const CAMPI_ARCO = ['gl-rompi4','gl-punti','gl-bonus','gl-molt','gl-arc-attesa'];   /* arcobaleno in attesa: cinque chiavi, una scrittura sola */
@@ -1845,6 +1846,8 @@ const Leggibilita = (() => {
       case 'gl-scorte': return oggettoSalvato(v) &&
         Object.entries(v).every(([id,n]) => codiceSalvato(id) && contatoreValido(n));
       case 'gl-zaino-on': return Array.isArray(v) && v.every(id => ZAINO.includes(id));
+      case 'gl-primo-migra': return v === true;
+      case 'gl-primo-paga': return Number.isInteger(v) && v >= 1 && v <= 4;
       case 'gl-rompi4': return !!v && typeof v === 'object' && Object.entries(v).every(([foglio,n]) => chiaveIndicizzata(foglio) && (n === null || contatoreValido(n) && n <= 4));
       case 'gl-punti': case 'gl-bonus': case 'gl-molt': return oggettoSalvato(v) && Object.entries(v).every(([foglio,n]) => chiaveIndicizzata(foglio) && contatoreValido(n));
       case 'gl-arc-attesa': return oggettoSalvato(v) && Object.entries(v).every(([foglio,r]) => chiaveIndicizzata(foglio) && (contatoreValido(r) || oggettoSalvato(r) && ['p','b','m'].every(c => r[c] === undefined || contatoreValido(r[c]))));
@@ -1869,6 +1872,7 @@ const Leggibilita = (() => {
         return coppie.length === 2 && Object.hasOwn(dato, 'gl-compiti'+suffisso) &&
           Object.hasOwn(dato, 'gl-note'+suffisso) ? dato : null;
       }
+      if (Object.hasOwn(dato,'gl-primo-migra')) return coppie.every(([k]) => ['gl-primo-migra','gl-primo-paga','gl-primo-paga-c'].includes(k)) ? dato : null;
       if (coppie.some(([k]) => CAMPI_ARCO.includes(k.replace(/-c$/, '')))) {
         const suffisso = Object.hasOwn(dato, 'gl-arc-attesa-c') ? '-c' : '';
         return coppie.length === CAMPI_ARCO.length && CAMPI_ARCO.every(k => Object.hasOwn(dato, k+suffisso)) ? dato : null;
@@ -2432,7 +2436,7 @@ const Leggibilita = (() => {
       const PRIMO_ATTIVO = EDIZIONE_PRIMO_ANNO || (typeof DEMO_SETTEMBRE !== 'undefined' && !!DEMO_SETTEMBRE);   /* anche la demo di settembre (Igor 23/12, 21:30) */
       const PRIMO_GIORNO = k => { const P = PAGES[k]; return PRIMO_ATTIVO && !!P && P.q === 1 && P.day === 1 && !P.dom && !P.compito && !P.parti; };
       const VALUT = ks => ks.filter(k => !PRIMO_GIORNO(k));   /* i fogli con il voto: il primo giorno non entra in soglie e conti (Codex, lotti 6 e 8) */
-      const primoPaga = () => store.get('gl-primo-paga' + (opz.difficile ? '-c' : ''), 0) || 0;   /* chi l'aveva già giocato con il voto tiene le lire di allora */
+      const primoPaga = () => store.get('gl-primo-paga' + (opz.difficile ? '-c' : ''), 0) || (store.get('gl-primo-migra', false) ? 0 : Math.min(4, prog[0] || 0));   /* migrazione non ancora riuscita: vale il voto di allora */   /* chi l'aveva già giocato con il voto tiene le lire di allora */
       const PAGA = () => opz.difficile ? [0, 15, 30, 45, 75] : [0, 10, 20, 30, 50];
   const lireFoglio = k => { const v = PRIMO_GIORNO(k) ? (prog[k] ? (primoPaga() || 1) : 0) : prog[k] || 0; return (PAGA()[v] || 0) + (voti[k] ? Math.round(voti[k] * 10) + (voti[k] > 10 ? 15 : 0) : 0); }, lireTot = () => PAGES.reduce((a, P, k) => a + lireFoglio(k), lireExtra + compitiLire()), lire = () => Math.max(0, lireTot() - spese), L = n => 'L.\u00a0' + n.toLocaleString(LINGUA_INTERFACCIA);
   const MATITE = [['rossa', "Red pencil", '#D8352A'], ['verde', "Green pencil", '#2E9E5B'], ['blu', "Blue pencil", '#1F5FD0'], ['arancione', "Orange pencil", '#E8771E'], ['viola', "Purple pencil", '#8E44C9']];
@@ -2694,6 +2698,7 @@ const Leggibilita = (() => {
       if (medChiuso(pi)) return "You are playing for practice: keep it for when your mark counts.";
     if (PRIMO_GIORNO(pi)) return "No marks today: keep it for another sheet.";
     if (prog[pi] === 4) return testi.gia;
+    if (arcPieno(pi)) return "Rainbow on hold: test the three mazes at home and it’s yours.";
     { const lim = limArc(), soglie = tempoTre() ? tempoLimiti(lim) : [lim], ora = prog[pi] || 0; let ultima = -1;
       soglie.forEach(T => { const sotto = premioPrevisto(T - 1e-6, lim); if (sotto > premioPrevisto(T, lim) && sotto > ora) ultima = Math.max(ultima, T); });   /* l'ultima soglia che vale ancora la pena di battere */
       if (ultima < 0) return testi.perso;
@@ -3702,6 +3707,7 @@ function note(t, bad, ms, parlante) {
     if (!medNormale(k)) return ''; const v = prog[k] || 0;
     if (v >= 1 && v <= 3 && medBase()[k]) return '<p class="medR on"><img src="' + U('medaglietta') + '" alt=""> ' + testoHTML("Medal used: this time your mark counts!") + '</p>';
     if (!medChiuso(k)) return '';
+    if (arcPieno(k)) return '<p class="medR on">' + testoHTML("Rainbow on hold: test the three mazes at home and it’s yours.") + '</p>';   /* niente medaglietta: l'arcobaleno aspetta solo i labirinti di casa */
     return '<p class="medR">' + testoHTML("Sheet already finished: if you redo it for practice, your mark doesn’t change.") + ' ' + (ritenta ? testoHTML("To improve your mark, use a medal:") + ' <button type="button" class="usaRit"><img src="' + U('medaglietta') + '" alt=""> ' + testoHTML(frase("Use a medal (you have {n})", {n: ritenta})) + '</button>' : testoHTML("You have no medals: you get one for every 3 new sheets you finish.")) + '</p>';
   }
   window.__med = { saldo: () => ritenta, registro: () => ritGuad, aggiorna: () => medAggiorna(), chiuso: k => medChiuso(k), aperta: k => medAperta(k), giornate: () => medGiornate(), normale: k => medNormale(k) };
@@ -3838,6 +3844,8 @@ function note(t, bad, ms, parlante) {
   let arcOraReso = false; const arcDetto = () => { if (!arcOraReso) return ''; arcOraReso = false; return '<p><b>' + testoHTML("And the practical test rainbow is yours!") + '</b></p>'; };
   /* Codex, lotti 4 e 6: 1) con due schede aperte il foglio poteva restare a 3 e il segno d'attesa sparire: ora si rilegge il progresso salvato e il segno si toglie solo a cose fatte;
      2) insieme all'arcobaleno tornano i punti, il premio del primo colpo e la velocità che la vittoria perfetta avrebbe dato (prima mancavano 60 punti subito e 100 a fine mese). */
+  function arcPieno(k) { const P = PAGES[k]; if (!P || prog[k] !== 3 || !casaManca(k)) return false; const r = store.get(KL('gl-arc-attesa'), {})[k];   /* arcobaleno promesso con tutti i punti: manca solo la prova a casa */
+    return !!r && typeof r === 'object' && r.p >= (P.compito ? 200 : 100) && (r.b > 0 || bonus[k] !== undefined); }
   function arcDaAttesa(k) { try { sincronizzaVittoriaBrowser(); } catch (e) { return false; /* senza dati sicuri non si scrive niente: si riprova dopo (Codex, lotto 9) */ }   /* un'altra scheda può aver vinto altri fogli: prima si rilegge tutto (Codex, lotto 8) */
     const a = store.get(KL('gl-arc-attesa'), {}), r = a[k]; if (!r) return false; const fr = leggiProgresso(); fr.forEach((x, i) => { if ((x || 0) > (prog[i] || 0)) prog[i] = x; });
     const era = prog[k] || 0; if (era !== 3 && era !== 4) return false;
@@ -4065,7 +4073,7 @@ function note(t, bad, ms, parlante) {
     const esegui = () => {
       if (pi !== foglio || opz.difficile !== difficile || !$('card').classList.contains('show')) return;
       const disponibili = store.get(K('gl-ritenta'), 0), nuoviVoti = store.get(K('gl-voti'), {}), normale = medNormale(foglio);
-      if (!disponibili || (normale ? !medChiuso(foglio, leggiProgresso()) : nuoviVoti[foglio] === undefined)) { ritenta = disponibili; voti = nuoviVoti; open(foglio); return; }
+      if (!disponibili || (normale ? !medChiuso(foglio, leggiProgresso()) || arcPieno(foglio) : nuoviVoti[foglio] === undefined)) { ritenta = disponibili; voti = nuoviVoti; open(foglio); return; }
       const tentativi = store.get(K('gl-tentativi'), {});
       const base = {...store.get(K('gl-compito-base'), {}), [foglio]:(tentativi[foglio] || 0) + (normale ? 1 : 0)};   /* foglio normale: il segno > 0 dice “medaglietta aperta” */
       if (!normale) delete nuoviVoti[foglio];
@@ -5277,7 +5285,8 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   if (AMICI) $('auto').style.display = 'none';
   { const h = document.querySelector('#mapTop h2'); if (h) h.textContent = frase("Year {inizio}-{fine}", {inizio: Y0, fine: String(Y0 + 1).slice(2)}); }   /* il diario dice l'anno giusto */
   inizializzaFigurine();
-  if (!store.get('gl-primo-migra', false)) { if (PRIMO_GIORNO(0)) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null), v = p && p[0]; if (!v) return; store.set('gl-primo-paga' + l, Math.min(4, v)); }); store.set('gl-primo-migra', true); }   /* il voto di allora NON si tocca: alzarlo a 4 regalava Ritenta e lire a chi aggiornava (Codex, lotto 6) */
+  if (!store.get('gl-primo-migra', false)) { const dati = {'gl-primo-migra': true}; if (PRIMO_GIORNO(0)) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null), v = numeroSalvato(p && p[0]); if (v >= 1) dati['gl-primo-paga' + l] = Math.min(4, Math.floor(v)); });
+    if (Object.keys(dati).length > 1) registraEconomia(dati); else store.set('gl-primo-migra', true); }   /* il voto di allora NON si tocca: alzarlo a 4 regalava Ritenta e lire a chi aggiornava (Codex, lotto 6) */
       /* SOGLIE SENZA IL PRIMO GIORNO (Codex, lotto 8): bonus del mese con 22 arcobaleni su 29, Ritenta della prima settimana con 3 su 4 (tre con 4 su 4).
          Chi ha già una partita non riceve regali dal cambio di regola: il credito che la regola nuova darebbe oggi viene solo annotato come già riconosciuto. Una volta, per i due livelli. */
       if (!store.get('gl-primo-soglie', false)) { if (PRIMO_GIORNO(0)) { let c0 = 0; while (c0 < PAGES.length && !(PAGES[c0].compito && PAGES[c0].penna)) c0++; if (c0 < PAGES.length) ['', '-c'].forEach(l => { const p = store.get('gl-rompi4' + l, null); if (!p || typeof p !== 'object') return; const ks = []; for (let k = 0; k < c0; k++) if (!PRIMO_GIORNO(k)) ks.push(k); const fatti = ks.filter(k => p[k] === 4).length, tot = ks.length, nuovo = !tot ? 0 : fatti === tot ? 3 : fatti >= Math.round(tot * 0.85) ? 1 : 0, reg = store.get('gl-ritenta-guad' + l, {}); if (nuovo > (reg[c0] || 0)) { reg[c0] = nuovo; store.set('gl-ritenta-guad' + l, reg); } }); } store.set('gl-primo-soglie', true); }

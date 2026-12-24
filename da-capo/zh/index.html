@@ -696,8 +696,8 @@
   html:not(.calmo) .ancoraV .no { animation:ancoraPop .35s cubic-bezier(.3,1.6,.5,1) both; } html:not(.calmo) .ancoraV .no:nth-child(2) { animation-delay:.15s; } html:not(.calmo) .ancoraV .no:nth-child(3) { animation-delay:.3s; }
   html:not(.calmo) .ancoraV .no::after { animation:ancoraNo .3s .55s ease-out both; } html:not(.calmo) .ancoraV .no:nth-child(2)::after { animation-delay:.7s; } html:not(.calmo) .ancoraV .no:nth-child(3)::after { animation-delay:.85s; }
   @keyframes ancoraPop { from { transform:scale(0); } to { transform:scale(1); } } @keyframes ancoraNo { from { transform:rotate(-45deg) scaleX(0); } to { transform:rotate(-45deg) scaleX(1); } }
-  #casaT .ancoraR { margin:8px 0 0; text-align:center; } #casaT .ancoraT { font-size:15.5px; line-height:1.25; font-weight:700; color:#2E6A4E; margin:4px 4px 2px; text-align:center; }
-  @media (max-height:620px) { #casaD .card:has(.ancoraV) img.big { width:64px; height:64px; } #casaD .card:has(.ancoraV) #casaT p { font-size:16.5px; line-height:1.27; margin:5px 4px; } #casaD .card:has(.ancoraV) #casaT .ancoraT { font-size:14.5px; } #casaD .card:has(.ancoraV) .ancoraV .no { width:44px; height:44px; } }
+  #casaT .ancoraR { margin:4px 0 2px; text-align:center; } #casaT .ancoraT { font-size:15.5px; line-height:1.25; font-weight:700; color:#245C41; margin:8px 4px 2px; text-align:center; }
+  @media (max-height:620px) { #casaD .card:has(.ancoraV) img.big { width:44px; height:44px; margin:0 auto; } #casaD .card:has(.ancoraV) #casaT p { margin:3px 0; line-height:1.2; } #casaD .card:has(.ancoraV) #casaT .casaL { font-size:15px; } #casaD .card:has(.ancoraV) #casaT .ancoraT { font-size:15px; color:#245C41; margin-top:8px; } #casaD .card:has(.ancoraV) .ancoraV .no { width:36px; height:36px; } #casaD .card:has(.ancoraV) .ancoraV .no > img, #casaD .card:has(.ancoraV) .ancoraV .no > svg { width:22px; height:22px; } #casaD .card:has(.ancoraV) .row { gap:6px; margin-top:4px; } }   /* regola compatta di Codex (C31): con le scritte grandi a 320 × 568 “Ancora uno” restava tagliato */
   #note .ancoraV { gap:7px; margin-left:8px; } #note .ancoraV .no { width:32px; height:32px; border-width:2.5px; } #note .ancoraV .no > img, #note .ancoraV .no > svg { width:18px; height:18px; } #note .ancoraV .no.pt { font-size:11.5px; } #note .ancoraV .no::after { height:3px; margin-top:-1.5px; }
 
   /* consiglio di Giancarlo in alto, sopra la fila dei giorni */
@@ -3922,7 +3922,7 @@ function note(t, bad, ms, parlante) {
   const ancoraN = k => { const a = store.get(KL('gl-casa-ancora'), {}); return Math.max(0, Math.floor(Number(a && a[k]) || 0)); };
   window.__ancora = { n: k => ancoraN(k), pagellino: k => pagellino(k) };   /* per le prove */
   const ancoraIcone = () => '<span class="ancoraV" role="img" aria-label="' + testoHTML("没有里拉，没有分数，没有蝴蝶结和星星") + '"><span class="no"><img src="' + U('salvadanaio') + '" alt=""></span><span class="no pt" aria-hidden="true">100</span><span class="no">' + simboli(1, false, 0) + '</span></span>';
-  const ancoraVignetta = n => '<p class="ancoraR">' + ancoraIcone() + '</p><p class="ancoraT">' + testoHTML(n ? frase(formaPlurale(n, {one: "只是玩玩：你多做了 {n} 个。", other: "只是玩玩：你多做了 {n} 个。"}), {n}) : "再来一个？想玩多少都行！只是玩玩。") + '</p>';
+  const ancoraVignetta = n => '<p class="ancoraT">' + testoHTML(n ? frase(formaPlurale(n, {one: "只是玩玩：你多做了 {n} 个。", other: "只是玩玩：你多做了 {n} 个。"}), {n}) : "再来一个？想玩多少都行！只是玩玩。") + '</p><p class="ancoraR">' + ancoraIcone() + '</p>';   /* prima la frase, poi i divieti: così le lire della serata non si confondono (Codex, C31) */
   function casaVinta() {
     if (won) return;
     won = true;

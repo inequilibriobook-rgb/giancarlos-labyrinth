@@ -504,6 +504,16 @@
   #helpList details p { margin:0; padding:6px 12px; border-radius:0; border-top:1px dashed #D9D2BE; }
 
   .scaffBar { color:#5F5848; }
+
+    /* consiglio di Giancarlo in alto, sopra la fila dei giorni */
+    #consiglio { position:fixed; z-index:4; box-sizing:border-box; display:none; align-items:center; justify-content:center; gap:8px; padding:3px 12px; border-radius:14px; background:#FFE27A; border:2.5px solid #16161D; box-shadow:0 3px 0 rgba(0,0,0,.25); font:400 22px/1.1 "Chewy","Mali",cursive; letter-spacing:.4px; color:#14253F; text-align:center; pointer-events:none; }
+    #consiglio.show { display:flex; } #consiglio.lungo { font-size:16.5px; } #consiglio.male { background:#FFD9D2; }
+    #consiglio::before { content:''; flex:none; width:0; height:0; border-style:solid; border-width:9px 0 9px 14px; border-color:transparent transparent transparent #D8352A; } #consiglio.male::before { border-width:9px 14px 9px 0; border-color:transparent #D8352A transparent transparent; }
+    html:not(.calmo) #consiglio.show { animation:consGiu .3s cubic-bezier(.3,1.5,.5,1); } @keyframes consGiu { from { transform:translateY(-14px) scale(.9); opacity:0; } }
+  
+  /* avvisi in alto, sopra la fila dei giorni: il fondo del labirinto resta libero */
+  #note.alto { bottom:auto; z-index:6; transform:translate(-50%,-14px); max-width:min(96%, 380px); padding:4px 12px 5px; font-size:17px; }
+  #note.alto.show { transform:translate(-50%,0); }
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come «Kit di orientamento»)
@@ -1582,7 +1592,7 @@ const Leggibilita = (() => {
     const testo = RULE[k], regola = LINGUA_INTERFACCIA === 'it-IT' ? testo.charAt(0).toLocaleLowerCase(LINGUA_INTERFACCIA) + testo.slice(1) : testo;
     return frase("{titolo} {regola}", {titolo, regola: testoHTML(regola)});
   };
-  const ruleHTML = k => '<p>' + (BASE.includes(k) ? testoHTML(RULE[k]) : regolaConTitolo(k)) + '</p>' + (k === 'battaglia' && RC_CONTA.has(pi) ? '<p class="rcNota">' + testoHTML("Sul bordo leggi 1/3: uno fatto, ne mancano due.") + '</p>' : '') + (ESEMPIO[k] && fresh.includes(k) ? ESEMPIO[k] : '');
+  const ruleHTML = k => '<p>' + (BASE.includes(k) ? testoHTML(RULE[k]) : regolaConTitolo(k)) + '</p>' + (k === 'battaglia' ? '<p class="rcNota">' + testoHTML("Sul bordo leggi 1/3: uno fatto, ne mancano due.") + '</p>' : '') + (ESEMPIO[k] && fresh.includes(k) ? ESEMPIO[k] : '');
   /* Igor (20/11 16:21): il primo anno si gioca due volte, da Pivello e da Cervellone: ogni livello ha i suoi fiocchi/stelle, punti, voti e premi */
   const opzioniSalvate = store.get('gl-opz', {});
   let opzioniAttive = opzioniSalvate;
@@ -1848,25 +1858,25 @@ const Leggibilita = (() => {
   /* la bustina si strappa (sequenza di Codex, 18 fps), poi compare l'adesivo vero */
   /* ATTREZZI (Igor 21/11 10:53 e 11:09): si SBLOCCANO col salvadanaio (per sempre) e poi se ne comprano altri pezzi, come negli altri giochi; ognuno ha il suo numeretto. Non tolgono l'arcobaleno (li hai pagati): restano scritti nel pagellino del foglio. Nei compiti in classe no */
   const ATTREZZI = [
-    ['puntina', 'Puntina', 50, "Non sai se una strada è buona? Posa la puntina e premi Controlla: verde si esce, rosso no. Con più puntine il biscione si allunga e controlli un pezzo di strada intero: quello che diventa giallo è buono, ma su un’altra strada. Si consumano solo quando premi Controlla."],
-    ['righello', 'Righello magico', 130, "Ti disegna la strada giusta oltre i prossimi due bivi, al massimo 8 quadretti. Se davanti hai una strada sola, non si consuma."],
-    ['squadra', 'Squadra', 80, "Posala dove vuoi, anche lontano da te. Toccala per girarla, poi premi Controlla: le frecce ti mostrano come corre la strada in quei quadretti. Se la strada non passa di lì, lo scopri."],
-    ['gommamagica', 'Gomma magica', 120, "Sei finito in un vicolo cieco? Ti riporta all’ultimo punto da cui si può ancora uscire, senza contare cancellature. Se sei sulla strada giusta, non si consuma."],
-    ['graffetta', 'Graffetta magica', 65, "Agganciala dove sei, prima di un punto difficile. Se poi sbagli, toccala: torni lì senza cancellature. Si consuma solo se torni."],
-    ['compasso', 'Compasso', 100, "Traccia un cerchio intorno a te, da due a quattro mosse, e cerca le strade sbagliate. Verde si esce, rosso no; per il giallo conta come arrivi. Se non trova rossi, non si consuma."],
-    ['occhiali', 'Occhiali', 100, "Per 8 secondi i vicoli ciechi diventano grigi: lì non andare. Attento, però: anche nel bianco ci si può perdere! Se non ci sono vicoli ciechi, non si consumano."],
-    ['bigliettino', "Bigliettino di Giancarlo", 120, "Ci sono più cose da prendere? Giancarlo te lo passa sotto il banco: le lettere A, B, C… ti dicono un ordine che funziona. Se l’ordine non conta, non si consuma."],
-    ['gomitolo', "Gomitolo", 150, "Tocca un oggetto o l’uscita e premi Srotola: per 12 secondi il filo ti mostra la strada fin lì, al massimo 12 quadretti."],
-    ['forbici', "Forbici magiche", 180, "Tocca un muretto e premi Taglia: lì si apre un passaggio, finché resti su quel foglio. Se il taglio non ti serve per uscire, non si consumano."],
+    ['puntina', 'Puntina', 50, "Tocca un quadretto e premi Controlla: verde ✓ si esce, rosso ✕ no."],
+    ['righello', 'Righello magico', 130, "Ti disegna un pezzo della strada giusta."],
+    ['squadra', 'Squadra', 80, "Posala dove vuoi e premi Controlla: le frecce mostrano la strada."],
+    ['gommamagica', 'Gomma magica', 120, "Hai sbagliato strada? Ti riporta dove puoi ancora uscire, senza cancellature."],
+    ['graffetta', 'Graffetta magica', 65, "Agganciala dove sei. Se sbagli, toccala sul foglio: torni lì."],
+    ['compasso', 'Compasso', 100, "Cerca le strade sbagliate vicino a te: verde ✓ si esce, rosso ✕ no."],
+    ['occhiali', 'Occhiali', 100, "Alcuni vicoli ciechi diventano grigi per un po’: non andarci!"],
+    ['bigliettino', "Bigliettino di Giancarlo", 120, "Giancarlo scrive le lettere sul foglio: passa in quest’ordine."],
+    ['gomitolo', "Gomitolo", 150, "Tocca un oggetto o l’uscita, poi Srotola: il filo ti mostra la strada."],
+    ['forbici', "Forbici magiche", 180, "Tocca un muretto e premi Taglia: se ti aiuta, si apre."],
     ['lente', 'Lente', 60, 'Scopri cosa si nasconde dietro una finestrella chiusa di Cervellone.'],
-    ['temperino', 'Temperino magico', 85, "Se la punta è consumata, ti fa fare fino a 5 passi in più. Se la punta è a posto, toglie una cancellatura. Se non serve, resta tuo."],
-    ['clessidra', 'Clessidra', 110, "L’orologio torna indietro di 8 secondi. Funziona dopo i primi 8 secondi di gioco. Su ogni foglio puoi usare un solo aiuto per il tempo."],
-    ['sveglia', 'Sveglia', 90, "Ferma l’orologio e ti lascia pensare: 12 secondi in Pivello, 10 in Cervellone. Se ti muovi, riparte subito. Su ogni foglio puoi usare un solo aiuto per il tempo."],
-    ['cronometro', 'Cronometro d’oro', 150, "Hai il 30% di tempo in più in Pivello e il 20% in Cervellone. Si consuma solo se ti fa avere un premio migliore."],
-    ['spugna', 'Spugna', 20, "Cecilia ti ha sporcato il foglio? Macchie e scarabocchi spariscono subito. Se il foglio è pulito, non si consuma."],
+    ['temperino', 'Temperino magico', 85, "Rifà la punta alla matita, oppure toglie una cancellatura."],
+    ['clessidra', 'Clessidra', 110, "L’orologio torna indietro di 8 secondi."],
+    ['sveglia', 'Sveglia', 90, "Ferma l’orologio per un po’. Se ti muovi, riparte."],
+    ['cronometro', 'Cronometro d’oro', 150, "Ti dà più tempo per vincere l’arcobaleno."],
+    ['spugna', 'Spugna', 20, "Pulisce subito le macchie e gli scarabocchi di Cecilia."],
     ['ombrello', 'Ombrello', 40, "Ti protegge dai dispetti di Cecilia per tutto il foglio."],
-    ['retino', 'Retino', 100, "Se il porcospino è nel quadretto accanto, dietro un muro, il retino lo acchiappa da solo: la prima cattura del foglio vale 100 punti, poi continui. Se invece il passaggio è aperto, toccalo con la matita: ti accompagna all’uscita e puoi vincere l’arcobaleno."],
-    ['appuntita', 'Matita appuntita', 120, "Vai contro soldatini, scarabocchi e palline: li butti giù! Su ogni foglio conta il tuo record: ogni bersaglio in più vale 25 punti."]
+    ['retino', 'Retino', 100, "La domenica acchiappa il porcospino dietro il muro accanto a te."],
+    ['appuntita', 'Matita appuntita', 120, "Vai contro soldatini, scarabocchi e palline: li butti giù!"]
   ];
   const SCAFF = [['aiuti', 'Aiuti e rimedi', "Si usano mentre giochi, dall’astuccio sotto il foglio.", ['puntina', 'righello', 'squadra', 'gommamagica', 'graffetta', 'compasso', 'occhiali', 'bigliettino', 'gomitolo', 'forbici', 'lente', 'temperino']], ['tempo', 'Tempo', "Per arrivare all’arcobaleno senza fretta.", ['clessidra', 'sveglia', 'cronometro']], ['disturbi', 'Contro i disturbi', 'Cecilia, il porcospino, i soldatini e gli altri nemici.', ['spugna', 'ombrello', 'retino', 'appuntita']]];
   let zainoOn = {}, zainoSc = [], occhiali = null, sveglia = null; const abbT = () => store.get(K('gl-abbattuti'), {});   /* la clessidra (Igor 25/11): l'unico attrezzo che aiuta col tempo */   /* gli attrezzi nuovi (21/11): disegni di Codex, regole provate nel motore */
@@ -2012,7 +2022,7 @@ const Leggibilita = (() => {
   function pinTocca(c) { if (!pinP || pinP.lv !== lv || pinP.da !== top()) pinP = { lv, da: top(), pins: [], celle: [], tratti: [] }; const P = pinP, ultima = P.pins[P.pins.length - 1];
     if (!P.pins.length) { P.pins = [c]; P.celle = [c]; P.tratti = [1]; }
     else if (c === ultima) { P.pins.pop(); P.celle.length -= P.tratti.pop(); }   /* ritoccare l'ultima la toglie: non è ancora pagata */
-    else if (P.celle.includes(c)) { note("Il biscione passa già di qui.", true, 2500); SFX.no(); return; }
+    else if (P.celle.includes(c)) { note("Già preso: tocca un altro quadretto.", true, 2500); SFX.no(); return; }
     else if (P.pins.length >= pinHo()) { note("Più lungo di così no: premi Controlla.", true, 2500); SFX.no(); return; }
     else { const z = pinZona(); if (!z.has(c)) { note("Troppo lontano! Resta nel giallo.", true, 2500); SFX.no(); return; } const via = []; for (let v = c; v !== ultima; v = z.get(v)) via.unshift(v); P.celle.push(...via); P.tratti.push(via.length); P.pins.push(c); }
     P.zona = pinZona(); SFX.passo(); note(!P.pins.length ? "Tocca un quadretto, poi premi Controlla." : P.zona.size ? "Giallo: fin dove arriva la prossima." : "Più lungo di così no: premi Controlla.", false, 3000); pinBarra(); }
@@ -2330,7 +2340,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
     const r = cv.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2.5, window.devicePixelRatio || 1);   /* oltre 2,5 non si vede la differenza ma il telefono lavora molto di più */ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (!lv) return; const VW = schm ? schm.vw : lv.W, VH = schm ? schm.vh : lv.H; cs = Math.floor(Math.min(74, (W - (rcConta() ? 64 : 46)) / VW, (H - 24) / (VH + 1.66), (H - 78) / (VH + 0.8))); bx = Math.round((W - cs * VW) / 2 + 9); by = Math.round(cs * 0.8 + 8);
     const conBolla = lv.maxTurns >= 0 || lv.exactTurns >= 0 || lv.sum > 0 || !!lv.punta || nFio > 0 || (lv.exact > 0 && !lv.riempi) || lv.type.some(x => x && x.k === 'forbici');
-    if (conBolla && !fest) { const alto = lv.coord ? 92 : 68;   /* battaglia navale: le lettere delle colonne stanno sotto la nuvoletta, non dietro */ if (by < alto) { by = alto; const cs2 = Math.floor((H - alto - Math.max(64, cs * 1.05)) / VH); if (cs2 < cs) { cs = cs2; bx = Math.round((W - cs * VW) / 2 + 9); } } }
+    if (conBolla && !fest) { const alto = (lv.coord ? 92 : 68) + (rcConta() && cs < 31 ? 16 : 0);   /* battaglia navale: le lettere delle colonne stanno sotto la nuvoletta, non dietro */ if (by < alto) { by = alto; const cs2 = Math.floor((H - alto - Math.max(64, cs * 1.05)) / VH); if (cs2 < cs) { cs = cs2; bx = Math.round((W - cs * VW) / 2 + 9); } } }
     if (schm) { schm.bx0 = bx; schm.by0 = by; scrApplica(); }   /* la bolla del contatore ha il suo spazio sopra il labirinto: non lo copre (Igor 21/11 17:05) */ /* Igor (20/11): sopra resta lo spazio per tutta la matitina, sotto per la freccia EXIT */
   }
   function adatta(el, max, min) {
@@ -2430,9 +2440,12 @@ function notaDi(id, t, bad, ms) {
   const [chi, posa, precedente] = NOTE_PERSONAGGI[id];
   note(t, bad, ms, {chi, posa, chiave: 'nota:' + id, precedente});
 }
+/* AVVISI IN ALTO (Igor 24/12): il cartellino sta sopra la fila dei giorni; la misura tiene conto dello zoom delle scritte grandi */
+function notaAlto(n) { try { const d = $('dots').getBoundingClientRect(), o = (n.offsetParent || document.body).getBoundingClientRect(), z = parseFloat(getComputedStyle(n).zoom) || 1; if (!d.width) throw 0; n.style.top = Math.round((d.top - o.top + 1) / z) + 'px'; return ' alto'; } catch (e) { n.style.top = ''; return ''; } }
+window.__nota = (t, bad, ms) => note(t, bad, ms);   /* per le prove */
 function note(t, bad, ms, parlante) {
   if (t && parlante && !opz.calmo && (parlante.richiesto || avvisoGrande(parlante.chiave || parlante.chi + ':' + chiaveAvviso(t), 2, parlante.precedente)) && dice(parlante.chi, parlante.posa, t, ms)) { $('note').className = ''; return; }
-  const n = $('note'); scriviNota(n, t, bad, parlante); n.className = t ? (bad ? 'show bad' : 'show') : ''; clearTimeout(noteT); if (t) noteT = setTimeout(() => { n.className = ''; }, ms || 3200); }
+  const n = $('note'); scriviNota(n, t, bad, parlante); n.className = t ? (bad ? 'show bad' : 'show') + notaAlto(n) : ''; clearTimeout(noteT); if (t) noteT = setTimeout(() => { n.className = ''; }, ms || 3200); }
 
 
   // --- mosse col dito ---
@@ -2578,12 +2591,17 @@ function note(t, bad, ms, parlante) {
   function dispetto() { if (won || auto || veli()) return; if (zainoOn.ombrello) { servito('ombrello'); notaPiccola("L’ombrello ha parato il dispetto di Cecilia!", 2500); try { SFX.preso(); } catch (e) { /* ok */ } return; } const S = top(), W = lv.W, lontane = []; for (let c = 0; c < lv.N; c++) { const d = Math.abs(c % W - S.pos % W) + Math.abs((c / W | 0) - (S.pos / W | 0)); if (d >= 2 && d <= 4 && scrVede(c) && Math.abs(c % W - lv.exit % W) + Math.abs((c / W | 0) - (lv.exit / W | 0)) > 1) lontane.push(c); }
     const c = lontane.length ? lontane[(Math.random() * lontane.length) | 0] : (S.pos + 1) % lv.N; macchia = { c, t0: performance.now(), seme: (Math.random() * 1e6) | 0 }; espr('spaventata', 1800);
     if (avvisoGrande('simona-macchia', 2)) { notaDi('cecilia-macchia', "Ih ih! Beccati questa macchia!", false, 3500); const n = $('note'); n.insertAdjacentHTML('afterbegin', '<img class="nf" src="../img/simona-ride.webp" alt="">'); n.classList.add('conIgor'); } else notaPiccola("Cecilia: «Ih ih! Macchiato!» Aspetta che si asciughi.", 3000); SFX.bonk(); }   /* Igor 26/11: Cecilia grande solo le prime volte, poi un avviso piccolo che non copre il labirinto */
-  function mostraIgor(posa) { const n = $('note'); n.insertAdjacentHTML('afterbegin', '<img class="nf" src="' + U('igor-' + posa + '') + '" alt="">'); n.classList.add('conIgor'); } // Igor sta dentro il fumetto del consiglio: così non copre il foglio
+  /* CONSIGLIO IN ALTO (Igor 24/12): la frase sopra la fila dei giorni, il labirinto resta tutto in vista */
+    let consT = 0, consOn = false; const consEl = (() => { const n = document.createElement('div'); n.id = 'consiglio'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); document.body.appendChild(n); return n; })();
+    function consiglioVia() { consOn = false; clearTimeout(consT); consEl.className = ''; }
+    function consiglioAlto(t, male) { const r = $('dots').getBoundingClientRect(), n = consEl; n.style.left = Math.round(r.left + 6) + 'px'; n.style.width = Math.round(r.width - 12) + 'px'; n.style.top = Math.round(r.top + 1) + 'px'; n.style.minHeight = Math.round(r.height - 2) + 'px';
+      n.textContent = ''; const s = document.createElement('span'); s.textContent = t; n.appendChild(s); n.className = 'show' + (male ? ' male' : '') + ([...t].length > 24 ? ' lungo' : ''); consOn = true; clearTimeout(consT); consT = setTimeout(consiglioVia, 6000); }
+    function mostraIgor(posa) { const n = $('note'); n.insertAdjacentHTML('afterbegin', '<img class="nf" src="' + U('igor-' + posa + '') + '" alt="">'); n.classList.add('conIgor'); } // Igor sta dentro il fumetto del consiglio: così non copre il foglio
   setInterval(() => { ['giancarlo', 'simona'].forEach(chi => document.querySelectorAll('img[src$="' + U('' + chi + '') + '"]').forEach(im => { if (!im.offsetParent || im.closest('#bar')) return; im.src = '' + U('' + chi + '-occhi-chiusi') + ''; setTimeout(() => { im.src = '' + U('' + chi + '') + ''; }, 110); })); }, 3800);
   function igor() { if (igorDetto || won || auto || veli()) return; igorDetto = true; const S = top(), via = daQui(S); let cella, msg;
     if (via) { cella = via[S.path.length]; msg = frase("Ti aiuto io! Da {da} vai in {a}", {da: name(lv, S.pos), a: name(lv, cella)}); }
     else { let b = stack.length - 2; while (b > 0 && !daQui(stack[b])) b--; cella = stack[Math.max(0, b)].pos; msg = frase("Occhio: da qui non si esce. Torna fino a {a}", {a: name(lv, cella)}); }
-    hintCell = cella; scrMostra(cella); coordUntil = performance.now() + 6000; note(msg, false, 6000, {chi: 'igor', posa: via ? 'indica' : 'preoccupato', richiesto: !!via}); mostraIgor(via ? 'indica' : 'preoccupato'); SFX.regalo(); }
+    hintCell = cella; scrMostra(cella); coordUntil = performance.now() + 6000; note(''); consiglioAlto(msg, !via); SFX.regalo(); }
   function contaCanc() { const n = stack.length; if (n !== lungPrima) mossaT = performance.now(); if (n < lungPrima) { if (n === 1 && !parte) { canc = 0; drawn = 0; hinted = false; abbaiato = false; abbaiN = 0; sbagli = {}; ultimoHint = ''; inCalo = false;   /* il tempo NON si azzera cancellando: conta tutto quello che ci metti (Igor 1/12) */ } else if (!inCalo) { canc++; inCalo = true; } else if (!canc) drawn = top().t; /* l'aiuto gratis di Igor alla terza cancellatura è stato tolto: troppi aiuti (Igor, 20/11) */ } else if (n > lungPrima) inCalo = false; lungPrima = n; }
   const veli = () => $('finale')?.classList.contains('show') || ['card', 'help', 'intro', 'sum', 'win', 'map', 'imp', 'dona', 'pers', 'pag', 'ades', 'album', 'cart', 'pagellino', 'privacy'].some(k => $(k).classList.contains('show'));
   function fermaAuto(msg) { if (auto) { clearInterval(auto); auto = null; } $('auto').textContent = '▶'; if (msg) note(msg, false, 5000); hud(); }
@@ -3070,7 +3088,7 @@ function note(t, bad, ms, parlante) {
       }
       igorF++; ultimoHint = chiave; $('nc').textContent = PRIMO_GIORNO(pi) ? '∞' : restanti(); { const b = $('nc'); b.classList.remove('zoom'); void b.offsetWidth; b.classList.add('zoom'); setTimeout(() => b.classList.remove('zoom'), 520); } }
     hinted = true; coordUntil = performance.now() + 6000; hintCell = cella; scrMostra(cella);
-    note(msg, false, 6000, {chi: 'igor', posa: 'indica', richiesto: true}); mostraIgor(via ? 'indica' : 'preoccupato');
+    note(''); consiglioAlto(msg, !via);
   }
 
   // --- disegno ---
@@ -3177,7 +3195,7 @@ function scriviNota(n, t, bad, parlante) {
   if (!t) { n.textContent = ''; return; }
   const k = parlante?.chi || (bad ? 'matita' : 'giancarlo'), chi = k === 'matita' ? 'La matita' : CHI_NOME[k];
   n.textContent = ''; const sp = document.createElement('span'), b = document.createElement('b'); sp.className = 'nt'; b.className = 'dice d-' + k; b.textContent = frase("{chi} dice:", {chi}); sp.appendChild(b); sp.appendChild(document.createTextNode(' ' + t)); n.appendChild(sp); }
-function notaPiccola(t, ms) { const ora = performance.now(); if (ultimaPiccola[0] === t && ora - ultimaPiccola[1] < 4000) return; ultimaPiccola = [t, ora]; const n = $('note'); scriviNota(n, t, true); n.className = 'show bad'; clearTimeout(noteT); noteT = setTimeout(() => { n.className = ''; }, ms || 1800); }
+function notaPiccola(t, ms) { const ora = performance.now(); if (ultimaPiccola[0] === t && ora - ultimaPiccola[1] < 4000) return; ultimaPiccola = [t, ora]; const n = $('note'); scriviNota(n, t, true); n.className = 'show bad' + notaAlto(n); clearTimeout(noteT); noteT = setTimeout(() => { n.className = ''; }, ms || 1800); }
 function avvisa(testo, faccia, cella) { const ora = performance.now(); erroriRecenti = erroriRecenti.filter(t => ora - t < 12000).concat(ora); if (erroriRecenti.length === 3) setTimeout(pulsaSub, 2600); if (ultimoAvviso[0] === testo && ora - ultimoAvviso[1] < 2200) return; ultimoAvviso = [testo, ora];
   if (opz.calmo || !avvisoGrande(chiaveAvviso(testo))) { notaPiccola(testo); return; } matitaParla(null, faccia || 'delusa', 2000, testo, cella); }   /* Igor 23/11 14:36: gli avvisi (risposta sbagliata…) li dice la matitina, 2 secondi, poi torna piccola */
 function matitaParla(img, faccia, ms, testo, cella) { const chi = faccia && faccia[0] === '@'; if (opz.calmo || (!lv && !chi)) return; parlaMat = !chi; parlaVia(true); if (typeof matVia !== 'undefined' && matVia) matitoneTorna();   /* niente matitone della pausa insieme */
@@ -3265,8 +3283,15 @@ function scritta(txt, img, ms, faccia) { if (faccia && img && SPR[img]) return m
         const resta = n - S.t; ctx.save(); ctx.font = Math.max(11, Math.round(cs * 0.26)) + 'px "Chewy",cursive'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(String(n), x, y + cs * 0.3); ctx.fillStyle = resta <= 2 ? '#C8231B' : '#1E2A6E'; ctx.fillText(String(n), x, y + cs * 0.3); ctx.restore(); } } }
   function sensoUnico(now) { if (!lv.ow) return; for (const k in lv.ow) { const c = (k / 4) | 0, d = k % 4, n = lv.nb(c, d); if (n < 0) continue; const x = (cx(c) + cx(n)) / 2, y = (cy(c) + cy(n)) / 2, a = d * Math.PI / 2 - Math.PI / 2, s = cs * 0.2, sp2 = Math.sin(now / 300) * cs * 0.03;
       ctx.save(); ctx.translate(x + Math.cos(a) * sp2, y + Math.sin(a) * sp2); ctx.rotate(a); ctx.fillStyle = '#E8231B'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s * 0.7, -s * 0.75); ctx.lineTo(-s * 0.35, 0); ctx.lineTo(-s * 0.7, s * 0.75); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); } }
-  const RC_CONTA = new Set([13]), rcConta = () => RC_CONTA.has(pi) && !!lv && !!lv.bordi && (typeof casa === 'undefined' || !casa);   /* fogli con la frazione sul bordo (14 settembre) */
-  function lampoRC(k) { if (rcConta()) return; const W = lv.W, celle = [...new Set(sol)].filter(c => k < W ? c % W === k : ((c / W) | 0) === k - W).sort((a, b) => a - b); if (!celle.length) return; lampi = lampi.filter(l => l.k !== k); lampi.push({ k, celle, t0: performance.now() }); }
+  function rcBordi(S, fase) { const f = Math.max(13, cs * 0.36), conta = rcConta(), bxE = schm ? schm.bx0 : bx, byE = schm ? schm.by0 : by; ctx.save(); ctx.font = (conta ? Math.min(18, Math.max(15, cs * 0.34)) : f) + 'px "Chewy",cursive'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let k = 0; k < lv.W + lv.H; k++) { const v = lv.bordi[k]; if (v < 0) continue; const ora = S.rc ? S.rc[k] : 0, fatto = ora === v; const px = k < lv.W ? bx + (k + 0.5) * cs : conta ? bxE - 18 : bxE - Math.min(16, cs * 0.3), py = k < lv.W ? byE - Math.min(14, cs * 0.26) : by + (k - lv.W + 0.5) * cs, testo = conta ? ora + '/' + v : String(v), fuori = !!schm && (k < lv.W ? px < schm.bx0 - 1 || px > schm.bx0 + schm.vw * cs + 1 : py < schm.by0 - 1 || py > schm.by0 + schm.vh * cs + 1); ctx.fillStyle = conta ? (fatto ? '#17603D' : '#932118') : fatto ? '#2E6A4E' : '#B8221A'; ctx.strokeStyle = '#FFFDF4'; ctx.lineWidth = 4;
+      const fNorm = ctx.font, largo = conta ? ctx.measureText(testo).width : 0;
+      if (fase === 1 || fuori) { /* la frazione si disegna dopo, sul bordo della schermata */ }
+      else if (conta && k < lv.W && cs < 31) { const fs = Math.max(10, Math.min(15, cs * 0.5)), y2 = byE - fs * 0.62 - 2, y1 = y2 - fs; ctx.font = fs + 'px "Chewy",cursive'; ctx.strokeText(String(ora), px, y1); ctx.fillText(String(ora), px, y1); ctx.strokeText(String(v), px, y2); ctx.fillText(String(v), px, y2); ctx.save(); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(px - fs * 0.48, (y1 + y2) / 2); ctx.lineTo(px + fs * 0.48, (y1 + y2) / 2); ctx.stroke(); ctx.restore(); ctx.font = fNorm; }   /* colonne strette: la frazione in piedi, fatti sopra e da fare sotto, così due colonne vicine non si toccano */
+      else { if (conta && k >= lv.W && largo > 30) ctx.font = Math.max(10, Math.floor(parseFloat(fNorm) * 30 / largo)) + 'px "Chewy",cursive'; ctx.strokeText(testo, px, py); ctx.fillText(testo, px, py); ctx.font = fNorm; }
+      if (conta && fase !== 2) for (const c of new Set(S.path)) { const colonna = k < lv.W; if (colonna ? c % lv.W !== k : Math.floor(c / lv.W) !== k - lv.W) continue; ctx.beginPath(); ctx.arc(cx(c) + (colonna ? 0.27 : -0.27) * cs, cy(c) - 0.27 * cs, Math.max(3, cs * 0.071), 0, Math.PI * 2); ctx.fillStyle = '#18754A'; ctx.lineWidth = 2; ctx.stroke(); ctx.fill(); }   /* puntino verde: questo quadretto l'hai già contato */
+    } ctx.restore(); }
+  const RC_FACILE = new Set([13]), rcConta = () => !!lv && !!lv.bordi && lv.bordi.some(v => v >= 0);   /* la frazione sul bordo: in tutte le Righe e colonne (Igor 24/12, 19:45). Il 14 settembre, con due soli obiettivi, niente lampi gialli */
+  function lampoRC(k) { if (RC_FACILE.has(pi) && (typeof casa === 'undefined' || !casa)) return; const W = lv.W, celle = [...new Set(sol)].filter(c => k < W ? c % W === k : ((c / W) | 0) === k - W).sort((a, b) => a - b); if (!celle.length) return; lampi = lampi.filter(l => l.k !== k); lampi.push({ k, celle, t0: performance.now() }); }
   function lampiDisegna(now) { if (!lampi.length) return; const PASSO = 120, ACCESO = 500, VIA = 220; lampi = lampi.filter(l => now < l.t0 + (l.celle.length - 1) * PASSO + ACCESO + VIA); ctx.save();   /* Igor 26/11: niente numeri; i quadretti si accendono di giallino uno dopo l'altro, restano mezzo secondo, poi si spengono */
     for (const l of lampi) l.celle.forEach((c, j) => { const t = now - l.t0 - j * PASSO; if (t < 0 || t > ACCESO + VIA) return; const a = t < 90 ? t / 90 : t > ACCESO ? 1 - (t - ACCESO) / VIA : 1, x = bx + (c % lv.W) * cs, y = by + ((c / lv.W) | 0) * cs; ctx.globalAlpha = a * 0.75; ctx.fillStyle = '#FFE36B'; ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4); ctx.globalAlpha = a; ctx.fillStyle = '#E5332A'; ctx.strokeStyle = '#FFFDF4'; ctx.lineWidth = Math.max(1.5, cs * 0.03); ctx.beginPath(); ctx.arc(x + cs / 2, y + cs / 2, Math.max(3, cs * 0.09), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
     ctx.restore(); }
@@ -3496,7 +3521,7 @@ function sticker(t, c, x, y, S, now) { // gli adesivi di Codex; se manca l'immag
     fest = { q, prova: !!prova, dopo, dom, lv: L, pegs: celle.slice(0, 12).map((c, i) => ({ c, col: i % 3 })), premi: celle.slice(12, 12 + Math.min(8, nomi.length)).map((c, i) => ({ c, ico: nomi[i], preso: 0 })), gio: GIOCHI_FESTA.map((g, i) => ({ g, c: celle[20 + i], da: celle[20 + i], tm: 0, prossimo: 1200 + i * 330, fase: R(50 + i) * 6, preso: 0 })),   /* Igor 23/11: gli oggettini della festa (Codex) che si muovono e si raccolgono */ sbl: 0, col: -1, pos: -1, lay: Array.from({ length: L.N }, () => [0, 0, 0]), segs: [], corsa: [], tocc: {}, t0: 0, dur: durata * 1000, punti: 0, fine: false, pop: [], part: [], onde: [], banner: null, finale: 0, tPrima: 0, base: totale(), sec: -1, volaT: 0 };
     schm = null; graffa = null; modoAtt = ''; astuccio();   /* 17/12: gli attrezzi qui non servono e si sprecavano; via anche la schermata doppia del foglio sotto */
     musUmore('vivace'); lv = L; won = false; bump = null; hintCell = -1; ['win', 'map', 'pag', 'help', 'sum'].forEach(k => $(k).classList.remove('show')); $('bar').style.visibility = 'hidden'; layout(); festHud(); note('');
-    $('cardTitle').innerHTML = '<img class="scr" src="' + U(dom !== undefined ? 'scritta-domenica' : 'scritta-super-premio') + '" alt=""><img class="scr" src="' + U('scritta-arcobaleniamo-labirinto') + '" alt="Arcobaleniamo il labirinto!">'; $('cardGo').textContent = 'Arcobaleniamo!';
+    $('cardTitle').innerHTML = '<img class="scr" src="' + U(dom !== undefined ? 'scritta-domenica' : 'scritta-super-premio') + '" alt=""><img class="scr" src="' + U('scritta-arcobaleniamo-labirinto') + '" alt="Arcobaleniamo il labirinto!">' + (dom !== undefined && PAGES[dom] ? '<br><span class="cardDove">' + where(PAGES[dom], dom) + '</span>' : ''); $('cardGo').textContent = 'Arcobaleniamo!';
     $('cardText').innerHTML = (dom !== undefined ? '' : '<div class="pmv via" style="margin-bottom:8px"><img src="' + U('maestro-bravo') + "\" alt=\"\"><p><b>Il maestro:</b><br>«Bravo! Bravissimo! Sono troppo contento! Un mese pieno di arcobaleni!»</p></div>") + ["Arcobaleniamo il labirinto: coloralo coi nastri.", frase("Acchiappa col nastro gli oggettini della festa che scappano: +{punti} l’uno!", {punti: GIOCO_PUNTI}), "Tira il nastro da una puntina alle altre dello stesso colore.", "Dove i nastri si incrociano i punti si moltiplicano.", frase("Hai {durata}. Il tempo parte al primo passo.", {durata: durataSecondi(durata)}), frase("Se colleghi tutto prima, ogni secondo avanzato vale {punti} punti.", {punti: PUNTI_SECONDO_NASTRI})].map(testo => '<p class="fai">' + testoHTML(testo) + '</p>').join(''); $('card').classList.add('show'); }
   // le animazioni del super premio (Igor, 20/11 ore 12:31: "esplosioni, bolle che esplodono, numeri grandi che si ingrandiscono e poi esplodono"): tutto disegnato dal gioco
   function festScoppio(x, y, col, n, forza, forma) { const f = fest; if (opz.calmo) n = Math.ceil(n / 4); for (let i = 0; i < n && f.part.length < 450; i++) { const a = Math.random() * Math.PI * 2, v = forza * (0.3 + Math.random() * 0.7); f.part.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - forza * 0.35, col: Array.isArray(col) ? col[i % col.length] : col, r: cs * (0.035 + Math.random() * 0.05), t0: performance.now(), vita: 550 + Math.random() * 600, forma: forma === undefined ? i % 3 : forma, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 }); } }
@@ -3643,9 +3668,7 @@ function draw(now) { if (sonnecchia(now)) { requestAnimationFrame(draw); return;
     for (const [x, y1, y2] of [[cx(lv.start), by - 18 + bob, by - 3 + bob]]) { ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.moveTo(x - 6, y2 - 7); ctx.lineTo(x, y2); ctx.lineTo(x + 6, y2 - 7); ctx.stroke(); }
     if (lv.finBordi) { const f = Math.max(13, cs * 0.34); ctx.save(); ctx.font = f + 'px "Chewy",cursive'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let k = 0; k < lv.W + lv.H; k++) { const v = lv.finBordi[k]; if (v < 0) continue; const px = k < lv.W ? bx + (k + 0.5) * cs : bx - Math.min(16, cs * 0.3), py = k < lv.W ? by - Math.min(14, cs * 0.26) : by + (k - lv.W + 0.5) * cs; ctx.fillStyle = '#1B2A6B'; ctx.strokeStyle = '#FFFDF4'; ctx.lineWidth = 4; ctx.strokeText(String(v), px, py); ctx.fillText(String(v), px, py); } ctx.restore(); }   // finestrelle del Cervellone: penitenze per riga e colonna (blu inchiostro, come la macchia)
     if (lv.coord) { const f = Math.max(13, cs * 0.34); ctx.save(); ctx.font = f + 'px "Chewy",cursive'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = '#FFFDF4'; ctx.fillStyle = '#355C8C'; for (let k = 0; k < lv.W; k++) { const L = String.fromCharCode(65 + k), px = bx + (k + 0.5) * cs, py = by - Math.min(14, cs * 0.26); ctx.strokeText(L, px, py); ctx.fillText(L, px, py); } for (let k = 0; k < lv.H; k++) { const L = String(k + 1), px = bx - Math.min(16, cs * 0.3), py = by + (k + 0.5) * cs; ctx.strokeText(L, px, py); ctx.fillText(L, px, py); } ctx.restore(); }   // battaglia navale a coordinate (Igor 23/11)
-    if (lv.bordi) { const f = Math.max(13, cs * 0.36), conta = rcConta(); ctx.save(); ctx.font = (conta ? Math.min(18, Math.max(15, cs * 0.34)) : f) + 'px "Chewy",cursive'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let k = 0; k < lv.W + lv.H; k++) { const v = lv.bordi[k]; if (v < 0) continue; const ora = S.rc ? S.rc[k] : 0, fatto = ora === v; const px = k < lv.W ? bx + (k + 0.5) * cs : conta ? bx - 18 : bx - Math.min(16, cs * 0.3), py = k < lv.W ? by - Math.min(14, cs * 0.26) : by + (k - lv.W + 0.5) * cs, testo = conta ? ora + '/' + v : String(v); ctx.fillStyle = conta ? (fatto ? '#17603D' : '#932118') : fatto ? '#2E6A4E' : '#B8221A'; ctx.strokeStyle = '#FFFDF4'; ctx.lineWidth = 4; ctx.strokeText(testo, px, py); ctx.fillText(testo, px, py);
-      if (conta) for (const c of new Set(S.path)) { const colonna = k < lv.W; if (colonna ? c % lv.W !== k : Math.floor(c / lv.W) !== k - lv.W) continue; ctx.beginPath(); ctx.arc(cx(c) + (colonna ? 0.27 : -0.27) * cs, cy(c) - 0.27 * cs, Math.max(3, cs * 0.071), 0, Math.PI * 2); ctx.fillStyle = '#18754A'; ctx.lineWidth = 2; ctx.stroke(); ctx.fill(); }   /* puntino verde: questo quadretto l'hai già contato */
-    } ctx.restore(); }   // battaglia navale: i numeri sui bordi (verdi quando la riga o la colonna è giusta)
+    if (lv.bordi) rcBordi(S, schm ? 1 : 0);   // battaglia navale: i numeri sui bordi (verdi quando la riga o la colonna è giusta)
     if (lv.stars > 0 || lv.sum > 0) { const chiuso = S.stars > 0 || (lv.sum > 0 && S.sum !== lv.sum), ex = cx(lv.exit), ey = by + lv.H * cs - cs * 0.02; // il portone sull'EXIT: chiuso finché manca qualcosa, poi salta in aria
       if (portaStato === true && !chiuso) { portaT = now; SFX.apre(); boom.push({ x: ex, y: ey, t0: now, txt: SPR['scritta-aperto'] ? ' ' : 'APERTO!' }); boom.push({ x: ex, y: ey, t0: now, img: 'scritta-aperto', dur: 1300 });   /* APERTO! dipinto di Codex sopra il portone */ } portaStato = chiuso;
       const porta = (ang, alfa) => { const sp2 = Math.max(6, cs * 0.12), gambo = Math.max(3, cs * 0.05), r = Math.max(3.5, cs * 0.06), px = cs * 0.74; ctx.save(); ctx.globalAlpha = alfa; ctx.translate(ex - cs / 2, by + lv.H * cs); ctx.rotate(ang);
@@ -3731,7 +3754,7 @@ function draw(now) { if (sonnecchia(now)) { requestAnimationFrame(draw); return;
       ctx.fillStyle = '#16161D'; ctx.fillRect(d.x - r * 0.45, y + r * 0.3, r * 0.9, r * 0.22);
       if (hit) { ctx.strokeStyle = '#16161D'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(d.x - r * 0.62, y - r * 0.62); ctx.lineTo(d.x - r * 0.14, y - r * 0.42); ctx.moveTo(d.x + r * 0.62, y - r * 0.62); ctx.lineTo(d.x + r * 0.14, y - r * 0.42); ctx.stroke(); } });
     if (occhiali) { const a = 1 - (performance.now() - occhiali.t0) / 8000; if (a <= 0) occhiali = null; else { ctx.save(); ctx.globalAlpha = Math.min(1, a * 3) * 0.42; ctx.fillStyle = '#6E6A78'; occhiali.celle.forEach(c => { const x = bx + (c % lv.W) * cs, y = by + ((c / lv.W) | 0) * cs; ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4); }); ctx.restore(); } }
-    if (schm) { scrCuciture(now); ctx.restore(); scrDisegnaTasto(now); }
+    if (schm) { scrCuciture(now); ctx.restore(); if (lv.bordi) rcBordi(S, 2); scrDisegnaTasto(now); }
     if (PAGES[pi].buio && !won) { if (!buioCv) buioCv = document.createElement('canvas'); if (buioCv.width !== cv.width || buioCv.height !== cv.height) { buioCv.width = cv.width; buioCv.height = cv.height; } const g = buioCv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = 'rgb(22,22,40)'; g.fillRect(bx - 5, by - 5, lv.W * cs + 10, lv.H * cs + 10); g.globalCompositeOperation = 'destination-out';
       const luce = (x, y, r) => { const gr = g.createRadialGradient(x, y, r * 0.4, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
       S.path.forEach(c => luce(cx(c), cy(c), cs * 0.62)); luce(cx(S.pos), cy(S.pos), cs * 1.7); luce(cx(lv.exit), cy(lv.exit), cs * 0.85); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(buioCv, 0, 0); ctx.restore(); }
@@ -3744,7 +3767,7 @@ function draw(now) { if (sonnecchia(now)) { requestAnimationFrame(draw); return;
     squadraDisegna(now); aiutiDisegna(now);
     if (graffa) sp('graffetta-attrezzo', cx(graffa.c) - cs * 0.2, cy(graffa.c) - cs * 0.25, cs * 0.55, 0.95, -0.3);
     if (righello) { const a = Math.max(0, 1 - (now - righello.t0) / 6000); if (a <= 0) righello = null; else { ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * a; ctx.strokeStyle = '#D0A020'; ctx.lineWidth = Math.max(4, cs * 0.13); ctx.setLineDash([cs * 0.16, cs * 0.12]); ctx.lineCap = 'round'; ctx.beginPath(); righello.celle.forEach((c, i) => i ? ctx.lineTo(cx(c), cy(c)) : ctx.moveTo(cx(c), cy(c))); ctx.stroke(); const ul = righello.celle[righello.celle.length - 1]; if (ul !== undefined) sp('righello', cx(ul) + cs * 0.18, cy(ul) - cs * 0.22, cs * 0.6, 0.35 + 0.6 * a, -0.5); ctx.restore(); } }   /* il righello: tratteggio giallo sui prossimi 3 quadretti, e il righello dipinto in fondo */
-    if (hintCell >= 0) { ctx.strokeStyle = C.red; ctx.lineWidth = 3; ctx.globalAlpha = 0.5 + Math.sin(now / 150) * 0.4; ctx.beginPath(); ctx.arc(cx(hintCell), cy(hintCell), cs * 0.36, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (hintCell >= 0) { const hx = cx(hintCell), hy = cy(hintCell), ph = opz.calmo ? 0.5 : (Math.sin(now / 170) + 1) / 2; ctx.save(); ctx.fillStyle = 'rgba(255,214,60,' + (0.3 + 0.22 * ph) + ')'; ctx.beginPath(); ctx.arc(hx, hy, cs * 0.43, 0, 7); ctx.fill(); ctx.strokeStyle = C.red; ctx.lineWidth = Math.max(4, cs * 0.09); ctx.beginPath(); ctx.arc(hx, hy, cs * (0.34 + 0.05 * ph), 0, 7); ctx.stroke(); ctx.lineWidth = Math.max(2.5, cs * 0.055); ctx.setLineDash([cs * 0.17, cs * 0.13]); ctx.lineDashOffset = opz.calmo ? 0 : -now / 38; ctx.beginPath(); ctx.arc(hx, hy, cs * 0.5, 0, 7); ctx.stroke(); ctx.restore(); } else if (consOn) consiglioVia();
     requestAnimationFrame(draw);
   }
   $('undo').addEventListener('click', () => { if (PAGES[pi].penna && stack.length > 1 && !won) { note('A penna non si cancella. Se serve, Ricomincia.', true, 2500); return; } if (stack.length > 1 && !won) { stack.pop(); hintCell = -1; hud(); } });

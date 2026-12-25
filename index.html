@@ -1474,6 +1474,9 @@ html body #pers { z-index:9; }
 @media (max-width:340px) { #tab #modo { box-sizing:border-box; height:24px; padding-top:0; padding-bottom:0; line-height:1; display:inline-flex; align-items:center; } }
 /* battaglia navale: il quadretto già toccato dalla matita si vede subito nell'elenco */
 #bollaN .cas.fatta { background:#2E8B57 !important; border-color:#1F6B41 !important; color:#fff !important; }
+
+/* C41: il sottotitolo su due righe non spinge giù il labirinto */
+#mid { margin-top:-4px; margin-bottom:-4px; }
 </style>
 </head>
 <body>
@@ -7078,6 +7081,10 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
   $('ing').addEventListener('click', () => { mostraImp(); $('imp').classList.add('show'); }); $('impClose').addEventListener('click', () => $('imp').classList.remove('show')); aggSuoni();
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return; SFX.pop(); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 360); }); // i tasti scoppiano come bolle
   { const barra = document.getElementById('bar'), quota = () => document.documentElement.style.setProperty('--barra', barra.offsetHeight + 'px'); quota(); if (window.ResizeObserver) new ResizeObserver(quota).observe(barra); }
+  /* labirinto fermo: la tela aspetta i caratteri (al massimo 2,5 s), così compare già della misura giusta */
+  if (document.fonts && document.fonts.load && document.fonts.status !== 'loaded') { cv.style.visibility = 'hidden'; let fatto = false;
+    const mostra = () => { if (fatto) return; fatto = true; cortiPer = ''; layout(); requestAnimationFrame(() => { layout(); cv.style.visibility = ''; }); }, prova = ($('bar').textContent + $('title').textContent + $('sub').textContent + $('modo').textContent + $('dots').textContent).slice(0, 900) || 'A1';
+    Promise.all(['500 16px "Mali"', '700 16px "Mali"', '700 16px "Baloo 2"', '400 20px "Chewy"'].map(f => document.fonts.load(f, prova))).then(mostra, mostra); setTimeout(mostra, 2500); }
   if (window.ResizeObserver) new ResizeObserver(layout).observe(cv); else window.addEventListener('resize', layout);
   {
     let attesaMisura = 0;

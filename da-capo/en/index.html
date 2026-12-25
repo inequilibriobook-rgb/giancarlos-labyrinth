@@ -1104,6 +1104,92 @@ html.scritteGrandi body #costr #costrF { width:min(100%, 31vh); }
   html body #intro .card { display:grid; grid-template-columns:var(--stk) minmax(0, 1fr); column-gap:18px; } html body #intro .card > * { grid-column:2; } html body #intro .card > #introFace { grid-column:1; grid-row:1 / 7; align-self:center; margin:0; }
 }
 
+/* C38: pagella di fine mese. Il numero di ogni riga sta a destra dell'etichetta, non sotto la barra: così a 360 x 740 totale e figurine nuove si vedono senza scorrere (collaudo della C36) */
+html body #pag .pr { display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; column-gap:9px; row-gap:0; margin-block:8px; }
+html body #pag .pr > .pn { grid-column:3; grid-row:1; justify-self:end; align-self:center; width:auto; min-width:40px; text-align:right; }
+
+/* C38, dalle prove sul Redmi (Claude locale, 25/12): tre cose che spostavano il labirinto o coprivano la storia */
+/* 1. a chi aggiorna la storia nuova restava sotto la finestrella “A casa”: la storia sta davanti a tutto */
+html body #intro { z-index:9; }
+/* 2. alla vittoria il gettone del giorno prende i fiocchi: andava su due righe (38 -> 63 px) e la tela scendeva di 22-25 px. Resta su una riga (la fila scorre già in orizzontale) */
+html body #dots button { white-space:nowrap; }
+/* 3. il sottotitolo su due righe (“Calzini 10 di 12” + “Numeri 3 di 5”) alzava l'intestazione di 2-6 px a partita in corso: due righe più basse, mai tre */
+html body #sub.dueRighe { font-size:12px !important; line-height:1.05; }
+html body #sub.dueRighe span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* 4. a 320 la fila dei giorni ora è alta una riga sola: l'avviso in alto, quando è lungo, deve restare sopra il labirinto */
+@media (max-width:340px) { html body #note.alto { font-size:15px; line-height:1.12; padding:3px 10px 4px; max-width:98%; } html.scritteGrandi body #note.alto { font-size:13.5px; } }
+
+/* ===== RITOCCHI DALLE SEI LINGUE (25/12): parole mai spezzate nei tasti e nei nomi, accenti francesi, telefono girato ===== */
+
+/* RITOCCHI (25/12): difetti medi e piccoli della verifica nelle sei lingue. In coda a finestre.css. Colori, caratteri e testi non cambiano. */
+/* a. nessun tasto spezza una parola: si va a capo solo fra due parole, se no il testo si stringe (mai sotto 13 px) */
+html body .veil .card button, html body .veil .card button :is(span, b) { overflow-wrap:normal !important; word-break:normal; }
+html body #help .card > .row.buffi { grid-template-columns:repeat(2, minmax(min-content, 1fr)); }
+html body #impList .info { grid-template-columns:repeat(2, minmax(min-content, 1fr)); }
+@media (max-width:350px) {
+  html body #help .card > .row.buffi { gap:8px; }
+  html body #help .card > .row.buffi button, html body #help .card > .row.buffi button span { font-size:max(14.5px, calc(14.5px / var(--z, 1))) !important; }
+  html body #help .card > .row.buffi button { gap:5px; padding:4px 3px; } html body #help .card > .row.buffi button img.ti { width:24px; height:24px; }
+  html body #impList .info button { font-size:14.5px; padding-inline:4px; }
+}
+@media (max-width:420px) {   /* scritte grandi: qui lo zoom del 15% stringe la scheda, stessa cura */
+  html.scritteGrandi body #help .card > .row.buffi { gap:8px; } html.scritteGrandi body #help .card > .row.buffi button { gap:5px; padding:4px; } html.scritteGrandi body #help .card > .row.buffi button img.ti { width:24px; height:24px; }
+  html.scritteGrandi body #help .card > .row.buffi button, html.scritteGrandi body #help .card > .row.buffi button span { font-size:14.5px !important; }
+}
+
+/* b. riepilogo: il nome del foglio resta intero e staccato dai fiocchi; i punti vanno sotto, su una riga loro */
+html body #sum #sumList p.r { column-gap:12px; align-items:baseline; }
+html body #sum #sumList p.r > span { overflow-wrap:normal; }
+html body #sum #sumList p.r > span:first-child { flex:1 1 0; min-width:min-content; }
+html body #sum #sumList p.r > .st { flex:none; max-width:100%; }
+html body #sum #sumList p.r:has(.st i) { display:flow-root; }
+html body #sum #sumList p.r:has(.st i) > span:first-child { float:left; max-width:calc(100% - 94px); }
+html body #sum #sumList p.r:has(.st i) > .st { display:block; text-align:right; }
+html body #sum #sumList p.r .st i { display:block; clear:both; margin:0; text-wrap:balance; }
+
+/* c. intestazione: aria sopra per gli accenti delle maiuscole (“À”, “É”). Il margine toglie quello che l'imbottitura aggiunge: l'altezza non cambia */
+html body #sub { padding-top:4px; margin-top:-4px; }
+
+/* d. storia in cinese: le lettere scorrono come testo normale, così la riga non comincia mai con un punto */
+html:lang(zh) body #introText :is(.pw, i) { display:inline; white-space:normal; }
+
+/* e. “A casa” col premio foil: la frase viola prende corpo e interlinea delle altre, e la scheda può essere un po' più alta: ci sta tutto, lire comprese */
+html body #casaD .card #casaT > p.costrFoil b { font-size:inherit; line-height:inherit; }
+@media (max-height:640px) and (orientation:portrait) { html body #casaD:has(.costrFoil) { --padV:max(1.2vh, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)); } html.scritteGrandi body #casaD .card:has(.costrFoil) { --stk:70px; --gap:7px; } }
+
+/* f. telefono girato: la vittoria su due colonne. A sinistra titolo, fiocchi e parola; a destra chi parla e tutti i premi; sotto, i tasti */
+@media (orientation:landscape) and (max-height:500px) {
+  html body #win .card { --bordo:12px; }
+  html body #win .card #winRead { display:grid; grid-template-columns:minmax(0, 200px) minmax(0, 1fr); grid-template-rows:auto auto 1fr; column-gap:20px; align-content:center; }
+  html body #win #winRead > * { grid-column:1; min-width:0; text-align:center; }
+  html body #win .card #winRead > #winTitle { font-size:var(--fT); text-wrap:balance; }
+  html body #win #winRead > #winWord { align-self:start; }
+  html body #win .card #winRead > #winStats { grid-column:2; grid-row:1 / 4; align-self:center; margin:0; --stk:76px !important; text-align:left; }
+  html body #win .card #winStats > :is(img.big, .mIra) { margin-bottom:6px; }
+  html body #win #winStats > :is(.pp1, .lire, .rec, .conAtt, .pvoti, .medP) { margin-top:6px; } html body #win #winStats > b.voto { margin-block:6px 4px; }
+  html body #win .card:has(.pp1i):has(.voto) #winRead > #winStats { --stk:64px !important; --col:150px; line-height:1.2; } html body #win .card:has(.pp1i):has(.voto) #winStats > img.pp1i { margin-top:5px; } html body #win .card:has(.pp1i):has(.voto) #winStats > :is(.lire, .rec) { margin-top:4px; }
+  /* l'avviso di Igor sta nella colonna di sinistra, sotto la parola: non copre né voto né premi */
+  html body:has(#win.show) #note.alto { top:auto !important; bottom:96px; left:max(calc(3vw + 12px), calc(50% - 298px)); width:200px; max-width:200px; box-sizing:border-box; padding:4px 8px; font-size:15px; line-height:1.15; text-wrap:balance; transform:none; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  /* le due scelte della sera sempre affiancate; un po' più d'aria sotto la X e nel risultato del costruttore */
+  html body #casaD .card > .row.sceltaCasa { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  html body #casaD .card h2 { margin-bottom:13px; } html body #casaD .card:has(.costrFoil) #casaT { padding-right:30px; } html body #costr .card { row-gap:7px; padding-block:6px; } html body #costr #costrE .mIra { width:76px; height:76px; }
+}
+
+/* g. compito perfetto a 360: arcobaleno, voto e “velocissimo” insieme. Fiocchi e scritte un po' più piccoli: non si scorre più */
+@media (min-height:641px) and (orientation:portrait) {
+  html:not(.scritteGrandi) body #win .card:has(.festoni):has(.voto):has(.rec) { --stk:80px; --gap:5px; }
+  html body #win .card:has(.festoni):has(.voto):has(.rec) #winStars { margin-top:3px; } html body #win .card:has(.festoni):has(.voto):has(.rec) #winStars img.fio { width:40px; height:40px; }
+  html body #win .card:has(.festoni):has(.voto):has(.rec) #winWord img.scr { width:min(165px, 56%); } html body #win .card:has(.festoni):has(.voto):has(.rec) #winStats { --col:165px; }
+}
+/* h. figurina nuova in cinese a 320: la matitina che dondola non sfiora il titolo */
+@media (max-height:640px) and (orientation:portrait) { html:lang(zh) body #ades.show { gap:calc(var(--gap) + 5px); } }
+
+/* i. francese: a capo più accorto, così “ci-dessous” o “Prends-les” di rado si dividono sul trattino. Il CSS non può vietarlo del tutto: ci vuole il trattino che non si spezza (U+2011) nei testi */
+html:lang(fr) body #cardText :is(p, span) { text-wrap:pretty !important; }
+html:lang(fr) body #cardText .avviso.nov span > b:not(.novT), html:lang(fr) body #cardText .avviso.nov > b:not(.novT) { display:inline-block; max-width:100%; }
+
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come “Kit di orientamento”)
@@ -2090,7 +2176,7 @@ const Leggibilita = (() => {
     apri: "Go over the red button: the gate opens.",
     girandola: "You leave the pinwheel by turning right.",
     appassisce: "The number on each flower tells you how many steps you have left to collect it.",
-    evidenziatore: "Once you step into the yellow line, go all the way along it without leaving.", spilli: "Take them all. Finish one colour, then move on to another.", graffette: "Two squares with the same paper clip: go over both, or neither.", zaino: "Take all the books to the desk. The backpack holds only two at a time.", cane: "If you get next to it, it barks: you run off at random nearby, even into trouble. And the rainbow is gone.", calamita: "If you go past the magnet, it pulls you in.", battaglia: "The number above a column tells you how many squares of that column you have to go through. The same goes for rows, with the number on the left."   /* parole di Igor, 26/11 */, coord: "Quickly tap the square that is called (letter at the top, number on the left). Find all the paper boats, then go over them and exit.",
+    evidenziatore: "Once you step into the yellow line, go all the way along it without leaving.", spilli: "Take them all. Finish one colour, then move on to another.", graffette: "Two squares with the same paper clip: go over both, or neither.", zaino: "Take all the books to the desk. The backpack holds only two at a time.", cane: "If you get next to it, it barks: you run off at random nearby, even into trouble. And the rainbow is gone.", calamita: "If you go past the magnet, it pulls you in.", battaglia: "The number on the edge tells you how many squares to go through in that row or column."   /* parole di Igor, 26/11 */, coord: "Quickly tap the square that is called (letter at the top, number on the left). Find all the paper boats, then go over them and exit.",
     sboccia: "The bud opens from the step shown. While it’s closed, you can’t go through there.",
     curveesatte: "Leave with the exact number of turns written at the top.",
     farfalla: "The butterfly goes back and forth, one square for each step of yours. Catch it where it settles.",
@@ -4160,7 +4246,7 @@ const Leggibilita = (() => {
   { const veloDa = new WeakMap(); let ultimo = null;
     new MutationObserver(ms => { for (const x of ms) { const e = x.target; if (e.classList && e.classList.contains('veil')) { if (e.classList.contains('show')) { if (!veloDa.get(e) || x.oldValue === null || !/(^|\s)show(\s|$)/.test(x.oldValue)) veloDa.set(e, performance.now()); } else veloDa.delete(e); } } }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
     document.addEventListener('click', e => { if (!e.isTrusted || window.__senzaScudo) return; const ora = performance.now(), v = e.target.closest ? e.target.closest('.veil') : null, da = v ? veloDa.get(v) : 0;
-      if (v && da && ora - da < 1000 && ultimo && ora - ultimo.t < 1200 && ultimo.t <= da && Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y) < 64) { e.stopPropagation(); e.preventDefault(); return; }
+      if (v && da && ora - da < 1000 && ultimo && ora - ultimo.t < 1200 && ultimo.t <= da && Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y) < 40) { e.stopPropagation(); e.preventDefault(); return; }   /* 40 px: due tocchi dello stesso dito; un tasto vicino (58 px più in basso) resta libero */
       ultimo = { x: e.clientX, y: e.clientY, t: ora }; }, true);
     window.__veloDa = id => veloDa.get($(id)) || 0;   /* per le prove */ }
   function pinBarra() { const sqU = BERS.includes(modoAtt), su = (modoAtt === 'puntina' || sqU) && !won && !fest; if (modoAtt !== 'squadra') squadraP = -1; if (!sqU || modoAtt === 'squadra') bersP = null; if (!su || sqU) pinP = null; else if (pinP && (pinP.lv !== lv || pinP.da !== top())) pinP = null; const k = sqU ? (squadraP >= 0 || bersP ? 1 : 0) : pinP ? pinP.pins.length : 0, sig = (su ? modoAtt : '') + ':' + k; if (sig === pinMostra) return; pinMostra = sig; let v = $('pinVai'); if (!v) { const n = document.createElement('button'); n.id = 'pinNo'; v = document.createElement('button'); v.id = 'pinVai'; [n, v].forEach(b => { b.type = 'button'; b.className = 'pinB'; }); n.innerHTML = '<svg class="bi" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 8L24 24M24 8L8 24" stroke="#B8221A" stroke-width="5" stroke-linecap="round"/></svg>' + testoHTML("Never mind"); v.innerHTML = '<img class="bi" src="' + U('puntina') + '" alt="">' + '<span>' + testoHTML("Check") + '</span><b class="nn"></b>'; $('bar').append(n, v); n.addEventListener('click', () => { modoAtt = ''; note(''); pinBarra(); astuccio(); }); v.addEventListener('click', () => {
@@ -4493,7 +4579,7 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
     if (P.nastri && !window.__senzaPuntate) avviaFest(P.q || 1, false, null, i);   /* domenica a nastri: si apre direttamente il super premio (il dito automatico gioca il foglio di ripasso sotto) */
   }
   function restart() { if (vittoriaInCorso) return;
-    const stessoAiuto = !won && !auto && !parte && !casa && stack.length === 1 && hinted && ultimoHint; if (PAGES[pi].penna && stack.length > 1 && !won && !auto) rifatti++; if (auto) { clearInterval(auto); auto = null; $('auto').textContent = '▶'; } bump = null; if (won) { t0 = 0; sveglia = null; attUsati = {}; malaPi = -1; } sbagli = {}; if (!stessoAiuto) { hinted = false; ultimoHint = ''; } abbaiato = false; abbaiN = 0; canc = 0; lungPrima = 1; inCalo = false; mossaT = performance.now(); sgridato = false; igorDetto = false; macchia = macchia2 = scarab = null; gommaViaFino = 0; stack = [stack[0]]; drawn = 0; won = false; hintCell = -1; boom = []; if (PAGES[pi].parti && (parte || cat)) { parte = 0; cat = null; caricaParte(); } hud(); note(''); $('win').classList.remove('show'); }
+    const stessoAiuto = !won && !auto && !parte && !casa && stack.length === 1 && hinted && ultimoHint; if ((!casa && PAGES[pi].penna) && stack.length > 1 && !won && !auto) rifatti++; if (auto) { clearInterval(auto); auto = null; $('auto').textContent = '▶'; } bump = null; if (won) { t0 = 0; sveglia = null; attUsati = {}; malaPi = -1; } sbagli = {}; if (!stessoAiuto) { hinted = false; ultimoHint = ''; } abbaiato = false; abbaiN = 0; canc = 0; lungPrima = 1; inCalo = false; mossaT = performance.now(); sgridato = false; igorDetto = false; macchia = macchia2 = scarab = null; gommaViaFino = 0; stack = [stack[0]]; drawn = 0; won = false; hintCell = -1; boom = []; if (PAGES[pi].parti && (parte || cat)) { parte = 0; cat = null; caricaParte(); } hud(); note(''); $('win').classList.remove('show'); }
   let layoutCompatto = false;
   let ultimoDisegno = -1e9;
   function layout() {
@@ -4565,9 +4651,9 @@ function finDeduci() { lv.coord = !!(PAGES[pi] && PAGES[pi].coord && lv.type.som
   }
   /* Igor 23/11: se la matita resta chiusa e non può più muoversi (cancelli richiusi, penna…), lo diciamo subito: “Bloccato!” e Ricomincia che pulsa */
 let bloccT = 0, bloccato = false;
-function controllaBloccato() { clearTimeout(bloccT); bloccT = setTimeout(() => { if (won || fest || !lv) return; const S = top(); let mosse = 0; try { for (let d = 0; d < 4; d++) if (step(lv, S, d, false)) mosse++; } catch (e) { return; } const accantoUscita = lv.exact > 0 && [0, 1, 2, 3].some(d => (lv.open[S.pos] & (1 << d)) && lv.nb(S.pos, d) === lv.exit), ora = !mosse && !accantoUscita && S.pos !== lv.exit && S.path.length > 1 && (PAGES[pi].penna || lv.type.some(t => t && /^(cancello|porta)/.test(t.k)));   /* solo quando la matita non può più fare nemmeno un passo: niente aiutini nascosti nei vicoli ciechi normali */
-    if (ora && !bloccato) { const pn = PAGES[pi].penna; if (!avvisoGrande('bloccato', 3)) { notaPiccola(pn ? "Stuck: do the sheet again." : "Stuck: go back"); } else { setTimeout(pulsaSub, 2800); scritta(pn ? "STUCK! START AGAIN" : "STUCK! GO BACK", pn ? 'scritta-bloccato-ricomincia' : 'scritta-bloccato-torna-indietro', 2400, 'piange'); } try { SFX.no(); } catch (e) { /* ok */ } }
-    bloccato = ora; $('again').classList.toggle('pulsaB', ora); if (!PAGES[pi].penna) $('undo').classList.toggle('pulsaB', ora); }, 30); }
+function controllaBloccato() { clearTimeout(bloccT); bloccT = setTimeout(() => { if (won || fest || !lv) return; const S = top(); let mosse = 0; try { for (let d = 0; d < 4; d++) if (step(lv, S, d, false)) mosse++; } catch (e) { return; } const accantoUscita = lv.exact > 0 && [0, 1, 2, 3].some(d => (lv.open[S.pos] & (1 << d)) && lv.nb(S.pos, d) === lv.exit), ora = !mosse && !accantoUscita && S.pos !== lv.exit && S.path.length > 1 && ((!casa && PAGES[pi].penna) || lv.type.some(t => t && /^(cancello|porta)/.test(t.k)));   /* solo quando la matita non può più fare nemmeno un passo: niente aiutini nascosti nei vicoli ciechi normali */
+    if (ora && !bloccato) { const pn = (!casa && PAGES[pi].penna); if (!avvisoGrande('bloccato', 3)) { notaPiccola(pn ? "Stuck: do the sheet again." : "Stuck: go back"); } else { setTimeout(pulsaSub, 2800); scritta(pn ? "STUCK! START AGAIN" : "STUCK! GO BACK", pn ? 'scritta-bloccato-ricomincia' : 'scritta-bloccato-torna-indietro', 2400, 'piange'); } try { SFX.no(); } catch (e) { /* ok */ } }
+    bloccato = ora; $('again').classList.toggle('pulsaB', ora); if (!(!casa && PAGES[pi].penna)) $('undo').classList.toggle('pulsaB', ora); }, 30); }
 /* Igor 23/11 18:08: le cose importanti le dicono i personaggi, grandi e con la vignetta.
    Matitona: errori e blocchi mentre disegni · Giancarlo: incoraggia e festeggia · Maestro: regole della scuola e premi · Igor: aiuti e attrezzi · Cecilia: i dispetti */
 const CHI_NOME = { giancarlo: "Igor", maestro: "The teacher", igor: "Giancarlo", simona: 'Cecilia' };
@@ -4621,7 +4707,7 @@ function note(t, bad, ms, parlante) {
     if (tf && tf.k === 'girandola' && S.dir >= 0 && d !== (S.dir + 1) % 4) return "You leave the pinwheel by turning right";
     if (tf && tf.k === 'ponte' && S.dir >= 0 && d !== S.dir) return "On the bridge you go straight";
     if (S.used[n] && lv.lav && lv.lav[n]) return "The chalk is still fresh: it disappears after 3 steps";
-    if (S.used[n]) return "You’ve already been there: the line can’t cross itself" + (PAGES[pi].penna ? '' : ": go back");
+    if (S.used[n]) return "You’ve already been there: the line can’t cross itself" + ((!casa && PAGES[pi].penna) ? '' : ": go back");
     { const tn0 = lv.type[n]; if (tn0 && tn0.k === 'frana' && S.got[n] >= 2) return "The pit has caved in: you can’t pass here any more"; if (tn0 && tn0.k === 'pari' && (S.t + 1) % 2 !== tn0.p) return tn0.p ? "The bell rings only on odd steps." : "The bell rings only on even steps."; if (lv.tcov && S.t + 1 >= lv.tcov[n]) return "The inkwell tipped over: it’s all stained there"; if (tn0 && tn0.k === 'portacol' && S.pen !== tn0.col) return MESSAGGIO_PENNARELLO[tn0.col] || "You need the marker of that colour"; }
     const tn = lv.type[n];
     if (lv.maxRun && S.dir === d && S.run + 1 > lv.maxRun) return "Too straight: you have to turn here";
@@ -4725,7 +4811,7 @@ function note(t, bad, ms, parlante) {
       const S = top(); if (c === S.pos) break;
       const sulPonte = S.used[c] && lv.type[c] && lv.type[c].k === 'ponte' && stack.length > 1 && stack[stack.length - 2].pos !== c && [0, 1, 2, 3].some(d => lv.nb(S.pos, d) === c && step(lv, S, d, false)); /* sul ponte la linea si incrocia: lì toccare la propria linea vuol dire passarci sopra, non tornare indietro */
       if (S.used[c] && !sulPonte) { // tocchi un punto della tua linea: si torna lì, e tutto torna com'era
-        if (PAGES[pi].penna) { if (performance.now() - notaPennaT > 4000) { notaPennaT = performance.now(); note("In pen you can’t erase. If you need to, Start again.", true, 2500); } break; }
+        if ((!casa && PAGES[pi].penna)) { if (performance.now() - notaPennaT > 4000) { notaPennaT = performance.now(); note("In pen you can’t erase. If you need to, Start again.", true, 2500); } break; }
         let i = -1; for (let q = stack.length - 2; q >= (tap ? 0 : Math.max(0, stack.length - 4)); q--) if (stack[q].pos === c) { i = q; break; } // trascinando: solo gli ultimi passi; con un tocco: qualunque punto
         if (i >= 0) { stack.length = i + 1; aggiornaSveglia(); hintCell = -1; bump = null; note(''); } break; }
       const dx = c % lv.W - S.pos % lv.W, dy = (c / lv.W | 0) - (S.pos / lv.W | 0); if (Math.abs(dx) + Math.abs(dy) > 2) break;
@@ -4793,7 +4879,7 @@ function note(t, bad, ms, parlante) {
     const liv = cattiveria(), scelte = ['macchia', 'macchia'], aCaso = a => a[(Math.random() * a.length) | 0];
     /* la gomma si nasconde solo se puoi ancora andare avanti: mai lasciarti senza una mossa (osservazione di Codex) */
     const avantiSiPuo = [0, 1, 2, 3].some(d => !!step(lv, S, d, false));
-    if (GOMMA_VIA[liv] && stack.length > 1 && !PAGES[pi].penna && avantiSiPuo) scelte.push('gomma'); if (SCARAB_DURA[liv]) scelte.push('scarabocchio');
+    if (GOMMA_VIA[liv] && stack.length > 1 && !(!casa && PAGES[pi].penna) && avantiSiPuo) scelte.push('gomma'); if (SCARAB_DURA[liv]) scelte.push('scarabocchio');
     const quale = dispettoForzato === 'gomma' && !avantiSiPuo ? 'macchia' : dispettoForzato || aCaso(scelte); dispettoForzato = '';
     let avanti = [];   /* la strada giusta, qualche passo più avanti: i primi tre quadretti liberi */
     if (liv >= 2) { const via = daQui(S); if (via) avanti = via.slice(S.path.length + 1, S.path.length + 7).filter(c => c !== lv.exit && !lv.type[c] && scrVede(c) && Math.abs(c % W - lv.exit % W) + Math.abs((c / W | 0) - (lv.exit / W | 0)) > 1).slice(0, 3); }
@@ -4883,7 +4969,7 @@ function note(t, bad, ms, parlante) {
   function mossa(d) { if (fest) { festPasso(d); return; } if (auto || porcoCorsa || won || veli()) return; if (caccia) { cacciaMuovi(d); return; } const S = top(), n = lv.nb(S.pos, d);
     if (porco && (porco.fase === 'cammina' || porco.fase === 'esce') && n === porco.c && (lv.open[S.pos] & [1, 2, 4, 8][d])) { porcoAcchiappa(); return; }
     if (n >= 0 && porcoBuco(n) && (lv.open[S.pos] & [1, 2, 4, 8][d])) { avvisa("The hedgehog’s hole! You can’t pass here: wait for it to close.", 'stupita', n); SFX.no(); return; }   /* Igor 23/11 18:08: le cose importanti le dice la matitona */
-    if (stack.length > 1 && n === stack[stack.length - 2].pos && !PAGES[pi].penna) { if (gommaNascosta()) { note("Cecilia has hidden the eraser: you’ll find it again in a moment.", true, 2000); SFX.no(); return; } stack.pop(); aggiornaSveglia(); hintCell = -1; note(''); hud(); return; }
+    if (stack.length > 1 && n === stack[stack.length - 2].pos && !(!casa && PAGES[pi].penna)) { if (gommaNascosta()) { note("Cecilia has hidden the eraser: you’ll find it again in a moment.", true, 2000); SFX.no(); return; } stack.pop(); aggiornaSveglia(); hintCell = -1; note(''); hud(); return; }
     const T = passoG(S, d); if (!T) { const mb = monBlock(S, d); if (mb) { if (!bump) { bump = mb; bump.t0 = performance.now(); } } else { const w = why(S, d); if (w) { avvisa(w, null, lv.nb(S.pos, d)); SFX.no(); const j = lv.nb(S.pos, d); if (j >= 0) anima('scontro', (cx(S.pos) + cx(j)) / 2, (cy(S.pos) + cy(j)) / 2, cs * 1.1); } } return; }
     if (S.t === 0) registraTentativo(); if (!t0) t0 = oraGioco(); stack.push(T); aggiornaSveglia(); drawn += T.t - S.t; if (T.stars < S.stars) SFX.preso(); else SFX.passo(); presiOra(S, T); hintCell = -1; note(''); if (T.pos === lv.exit) win(); hud(); }
   const azioniDialogo = {
@@ -5362,7 +5448,7 @@ function note(t, bad, ms, parlante) {
       if (!registraEconomia(dati)) { $('costr').classList.remove('show'); return erroreCasa(() => { $('casaD').classList.remove('show'); $('costr').classList.add('show'); costrConsegna(); }); }
       costrReg = dati[('gl-costr' + (CERVO() ? '-c' : ''))]; c.prove = 0; costrGuad = costrPuntiDi(r1) - costrPuntiDi(r0); costrGett = costrFoil ? r1.g : 0; } const prima = Math.min(3, compiti[c.k] || 0); const via = !!noteM[c.k], puntiPrima = totale(); const nuovaEstate = !costrQui(c.k) && premio > 0 && !compiti[SERBO + c.k]; if (nuovaEstate && !registraCompiti({...compiti, [SERBO + c.k]: 1}, {...noteM})) { $('costr').classList.remove('show'); return erroreCasa(() => { $('casaD').classList.remove('show'); $('costr').classList.add('show'); costrConsegna(); }); }
     if (costrQui(c.k) && (premio > prima || via)) { const note2 = {...noteM}; delete note2[c.k]; if (!registraCompiti({...compiti, [c.k]: Math.max(prima, premio)}, note2)) { $('costr').classList.remove('show'); return erroreCasa(() => { $('casaD').classList.remove('show'); $('costr').classList.add('show'); costrConsegna(); }); } } $('costr').classList.remove('show'); costr = null; ptMostrati = totale(); hud(); const poi = c.poi || (() => open(c.k)), lireN = costrQui(c.k) ? Math.max(0, premio - prima) * COMPITO_LIRE : nuovaEstate ? COMPITO_LIRE : 0;
-    casaMostra('<img class="big" src="' + U('igor-esulta') + '" alt=""><p>“' + testoHTML("They all work! Igor will be pleased.") + '”</p>' + (costrGuad - costrGett * COSTR_GETTONE > 0 ? '<p class="casaL costrPt">' + simboli(1, premio4 >= 4, 0) + ' ' + testoHTML(frase("+{n} points on the board", {n: costrGuad - costrGett * COSTR_GETTONE})) + '</p>' : '') + (costrGett ? '<p class="costrGt"><span class="gtFila" aria-hidden="true">' + '<b></b>'.repeat(costrGett) + '</span> ' + testoHTML(frase("Helpers not used: +{n} points", {n: costrGett * COSTR_GETTONE})) + '</p>' : '') + (costrFoil ? '<p class="costrFoil"><b>' + testoHTML("You won a foil sticker! Choose it in the album.") + '</b></p>' : '') + (lireN ? '<p class="casaL"><img class="salvi" src="' + U('salvadanaio') + '" alt=""> ' + testoHTML(frase("+{n} lire in your piggy bank", {n: lireN})) + '</p>' : '') + arcDetto() + (via ? '<p><b>' + testoHTML(frase("Note removed! Points back: {punti}.", {punti: Math.max(0, ptMostrati - puntiPrima)})) + '</b></p>' : ''), "Next", poi, "One more, just to try", () => costrApri(c.k, c.poi, true)); }); }
+    casaMostra('<img class="big" src="' + U('igor-esulta') + '" alt=""><p>“' + testoHTML("They all work! Igor will be pleased.") + '”</p>' + (costrGuad - costrGett * COSTR_GETTONE > 0 ? '<p class="casaL costrPt">' + simboli(1, premio4 >= 4, 0) + ' ' + testoHTML(frase("+{n} points on the board", {n: costrGuad - costrGett * COSTR_GETTONE})) + '</p>' : '') + (costrGett ? '<p class="costrGt"><span class="gtFila" aria-hidden="true">' + '<b></b>'.repeat(costrGett) + '</span> ' + testoHTML(frase("Helpers not used: +{n} points", {n: costrGett * COSTR_GETTONE})) + '</p>' : '') + (costrFoil ? '<p class="costrFoil"><b>' + testoHTML("You won a foil! In the album, give it to one of your stickers whenever you like.") + '</b></p>' : '') + (lireN ? '<p class="casaL"><img class="salvi" src="' + U('salvadanaio') + '" alt=""> ' + testoHTML(frase("+{n} lire in your piggy bank", {n: lireN})) + '</p>' : '') + arcDetto() + (via ? '<p><b>' + testoHTML(frase("Note removed! Points back: {punti}.", {punti: Math.max(0, ptMostrati - puntiPrima)})) + '</b></p>' : ''), "Next", poi, "One more, just to try", () => costrApri(c.k, c.poi, true)); }); }
   function casaApri(k, extra) { lasciaNastri(); rileggiCompiti(); rendiZaino(); pi = k; ['win', 'card', 'casaD'].forEach(x => $(x).classList.remove('show')); const fatti = Math.min(3, compiti[casaChiave(k)] || 0), tot = casaFogli(k).length; casa = { k, n: fatti >= 3 ? (extra === undefined ? 3 : extra) % tot : fatti, extra: fatti >= 3 }; casaCarica(); }
   /* ANCORA UNO, SOLO PER GIOCO (Igor 24/12): si conta per curiosità, non vale niente */
   const ancoraN = k => { const a = store.get(KL('gl-casa-ancora'), {}); return Math.max(0, Math.floor(Number(a && a[k]) || 0)); };
@@ -5431,7 +5517,7 @@ function note(t, bad, ms, parlante) {
   window.__casa = () => casa ? { k: casa.k, n: casa.n, extra: !!casa.extra } : null;   /* per le prove */
   window.__settimana = () => { casaTit = "Igor’s week"; casaMostra(settimanaHTML(), "Got it", null); };   /* per le prove */
   function casaOffre(poi, primaDelFoglio) { const k = pi, livelloCasa = CERVO(); const dom = costrQui(k) && !primaDelFoglio; if ((dom ? !prog[k] : !primaDelFoglio || !!prog[k]) || !(casaFogli(k) || dom) || vacanze(PAGES[k]) || CASA_FESTE.has(k) || window.__senzaPuntate) return false; rileggiCompiti(); const fatti = compiti[k] || 0; if (fatti >= (dom ? 1 : 3) || noteM[k]) return false; const prima = !dom && !Object.keys(compiti).length && !Object.keys(noteM).length; if (prima && primaDelFoglio && !window.__ordineVecchio && !store.get('gl-settimana-vista', false)) { store.set('gl-settimana-vista', true); $('win').classList.remove('show'); casaTit = "Igor’s week"; casaMostra(settimanaHTML(), "Got it", () => { if (pi === k && !casaOffre(poi, primaDelFoglio)) poi(); }); return true; } $('win').classList.remove('show');
-    casaMostra('<img class="big" src="' + U(dom ? 'maestro' : 'igor-indica') + '" alt=""><p>' + testoHTML(dom ? "Sunday: you build the maze. Giancarlo looks for the shortest way: make him take the longest walk!" : fatti ? frase("At home you’ve tried {fatti} of 3. Keep going?", {fatti}) : (PAGES[k] && PAGES[k].compito) ? "Tomorrow is the class test. Tonight, three easy mazes to get ready." : prima ? "First at home: three easy mazes, no rush and no pranks. Then the practical test in class." : "Tonight too: three mazes at home, then the test in class.") + '</p>' + (dom ? '' : '<p class="casaAvv">' + testoHTML(PRIMA_SETTIMANA(k) ? ((PAGES[k] && PAGES[k].compito) ? "No note this week. From next week, if you don’t do all three: a note." : "No note this week. From next week, if you don’t do all three: a note and no rainbow.") : (PAGES[k] && PAGES[k].compito) ? "If you don’t do all three, the teacher gets angry and gives you a note." : "If you don’t do all three, the teacher gets angry: a note and no rainbow.") + '</p>'), dom ? "I’ll build it" : "Try them at home", () => dom ? costrApri(k, poi) : primaDelFoglio && !window.__ordineVecchio ? (casaScelta = { k, l: livelloCasa }, open(k)) : casaApri(k), PRIMA_SETTIMANA(k) ? ((PAGES[k] && PAGES[k].compito) ? "Class test now" : "Straight to the practical test") : frase((PAGES[k] && PAGES[k].compito) ? "Class test now (−{punti} points)" : "Practical test now (−{punti} points, no rainbow)", {punti: NOTA_PUNTI}), function salta() { inOrdineCasa(() => {
+    casaMostra('<img class="big" src="' + U(dom ? 'maestro' : 'igor-indica') + '" alt=""><p>' + testoHTML(dom ? "Sunday: you build the maze. Giancarlo looks for the shortest way: make him take the longest walk!" : fatti ? frase("At home you’ve tried {fatti} of 3. Keep going?", {fatti}) : (PAGES[k] && PAGES[k].compito) ? "Tomorrow is the class test. Tonight, three easy mazes to get ready." : prima ? "First at home: three easy mazes, no rush and no pranks. Then the practical test in class." : "Tonight too: three mazes at home, then the test in class.") + '</p>' + (dom ? '' : '<p class="casaAvv">' + testoHTML(PRIMA_SETTIMANA(k) ? ((PAGES[k] && PAGES[k].compito) ? "No note this week. From next week, if you don’t do all three: a note." : "No note this week. From next week, if you don’t do all three: a note and no rainbow.") : (PAGES[k] && PAGES[k].compito) ? "If you don’t do all three, the teacher gets angry and gives you a note." : "If you don’t do all three, the teacher gets angry: a note and no rainbow.") + '</p>'), dom ? "I’ll build it" : "Try them at home", () => dom ? costrApri(k, poi) : primaDelFoglio && !window.__ordineVecchio ? (casaScelta = { k, l: livelloCasa }, open(k)) : casaApri(k), dom ? (PRIMA_SETTIMANA(k) ? "I won’t build it" : frase("I won’t build it (−{punti} points)", {punti: NOTA_PUNTI})) : PRIMA_SETTIMANA(k) ? ((PAGES[k] && PAGES[k].compito) ? "Class test now" : "Straight to the practical test") : frase((PAGES[k] && PAGES[k].compito) ? "Class test now (−{punti} points)" : "Practical test now (−{punti} points, no rainbow)", {punti: NOTA_PUNTI}), function salta() { inOrdineCasa(() => {
       if (pi !== k || CERVO() !== livelloCasa || casa) return;
       rileggiCompiti();
       if (compiti[k] >= 3 || noteM[k]) { ptMostrati = totale(); hud(); return poi(); }
@@ -5488,7 +5574,7 @@ function note(t, bad, ms, parlante) {
       setTimeout(() => { if (!ok()) return; if (SEQ['labirinto-avanti'] && !opz.calmo) { anima('labirinto-avanti', bx + cs * lv.W / 2, by + cs * lv.H / 2, Math.min(W, H) * 0.95); setTimeout(() => { if (ok()) caricaParte(); }, SEQ['labirinto-avanti'].length * 1000 / SEQFPS * 0.55); } else { if (!opz.calmo) cv.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(88deg)', offset: 0.45 }, { transform: 'perspective(900px) rotateY(-88deg)', offset: 0.55 }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 700, easing: 'ease-in-out' }); setTimeout(() => { if (ok()) caricaParte(); }, 315); } scritta("GO ON!", 'scritta-avanti'); note(frase("Maze {fatto} of {totale}", {fatto: parte + 1, totale: PAGES[pi].parti.length}), false, 2200); }, 900); return; }
     if (cat) { drawn += cat.drawn; par += cat.par; }
     if (PRIMO_GIORNO(pi)) return vinciPrimo(tempoVittoria ?? secondiGioco());
-    won = true; modoAtt = ''; setTimeout(astuccio, 0); if (lv.finLinea) canc = 0; if (PAGES[pi].penna) {
+    won = true; modoAtt = ''; setTimeout(astuccio, 0); if (lv.finLinea) canc = 0; if ((!casa && PAGES[pi].penna)) {
       if (PAGES[pi].compito && (voti[pi] === undefined || medScritto(pi))) {
         // Il primo tratto è già registrato in gl-tentativi. Anche un foglio abbandonato al riavvio è un tentativo.
         const precedente = numeroSalvato(diario[pi]?.tent);
@@ -5500,7 +5586,7 @@ function note(t, bad, ms, parlante) {
     /* Igor 21/12: in Pivello chi finisce nel tempo dell'arcobaleno non paga la prima cancellatura (l'arcobaleno resta solo per chi non cancella) */
     const secs0 = tempoVittoria ?? secondiGioco(), errori = Object.keys(sbagli).length;
     function premioConLimite(limite) {
-      const cancF = Math.max(0, canc - (!opz.difficile && !(PAGES[pi].compito && PAGES[pi].penna) && secs0 < limite ? 1 : 0));
+      const cancF = Math.max(0, canc - (!opz.difficile && !(PAGES[pi].compito && (!casa && PAGES[pi].penna)) && secs0 < limite ? 1 : 0));
       const helped = !porcoGiro && ((hinted && !liberi()) || errori > 0), stS = porcoGiro ? 3 : fc ? Math.max(hinted && !liberi() ? 2 : 1, 1 + (fc.premi === fc.n ? 1 : 0) + (fc.pen ? 0 : 1) - (helped ? 1 : 0)) : Math.max(hinted && !liberi() ? 2 : 1, 3 - (cancF >= sC1 ? 1 : 0) - (cancF >= sC2 ? 1 : 0) - (helped ? 1 : 0)), st = porcoGiro ? 3 : Math.min(stS, tettoTempo(secs0, limite))   /* Igor 20/12: con l'aiuto di Igor si chiude con 2, mai con 1 */;
       const plat = porcoGiro || (fc ? (st === 3 && !hinted && !abbaiato && secs0 < limite) : (st === 3 && !hinted && !abbaiato && !errori && !canc && drawn <= par && secs0 < limite)), senzaProve = plat && !porcoGiro && casaManca(pi), val = plat && !senzaProve ? 4 : st;   /* porcospino acchiappato: vale l'arcobaleno (Igor 23/11) */
       return {stS, st, plat: plat && !senzaProve, val, senzaProve};
@@ -5521,7 +5607,7 @@ function note(t, bad, ms, parlante) {
       Object.keys(attUsati).forEach(a => { attTot[a] = (attTot[a] || 0) + attUsati[a]; });
       diario[pi] = { st, plat, secs: sec, best: Math.min(pr.best ?? pr.secs ?? 1e9, sec), tot: (pr.tot || 0) + sec, tent: tent[pi] || 1, igor: igorF, igorTot: (pr.igorTot || 0) + igorF, att: Object.assign({}, attUsati), attTot, canc, err: errori, drawn, par, lung: top().t, lim, abbai: abbaiN, vitt: (pr.vitt || 0) + 1, platN: (pr.platN || 0) + (plat ? 1 : 0), prima: pr.prima || Date.now(), quando: Date.now(), mot, fc: fc ? { premi: fc.premi, n: fc.n, pen: fc.pen } : null }; store.set(K('gl-diario'), diario); }
     const medProvaOra = medChiuso(pi), medPagata = medAperta(pi), medPrima = prog[pi] || 0, medScr = medScritto(pi), votoPrima = medScr ? voti[pi] || 0 : 0; let medResta = false; if (medPagata) { const b = medBase(); delete b[pi]; store.set(K('gl-compito-base'), b); }
-      const consegnato = (PAGES[pi].compito && PAGES[pi].penna && voti[pi] !== undefined && !medScr) || medProvaOra;   /* Igor 23/11: il compito in classe si consegna una volta sola: rifacendolo voto, stelline e punti NON cambiano */
+      const consegnato = (PAGES[pi].compito && (!casa && PAGES[pi].penna) && voti[pi] !== undefined && !medScr) || medProvaOra;   /* Igor 23/11: il compito in classe si consegna una volta sola: rifacendolo voto, stelline e punti NON cambiano */
     if (val > (prog[pi] || 0) && !consegnato) { prog[pi] = val; store.set(K('gl-rompi4'), prog); }
     if (!consegnato && senzaProve && (prog[pi] || 0) < 4) { const a = store.get(KL('gl-arc-attesa'), {}); if (!a[pi]) { a[pi] = 1; store.set(KL('gl-arc-attesa'), a); } setTimeout(() => note("Rainbow on hold: test the three mazes at home and it’s yours.", false, 5200), 1700); }
     const rit = creditoRitenta(pi), ritC = prendiRitConv(); 
@@ -5729,12 +5815,12 @@ function note(t, bad, ms, parlante) {
   }
   function hint() { if (caccia && !won) { if (document.activeElement === $('hint')) cv.focus({preventScroll:true}); caccia.aiuto = performance.now(); mossaT = caccia.aiuto; SFX.pop(); return; }   /* la caccia non consuma aiuti: Igor mostra il quadretto, ma niente secondo in più */ // un consiglio si paga solo se è NUOVO: richiedere lo stesso (stesso cerchietto) non costa niente
     // Igor (19:33): MAI consigli falsi. Il consiglio si calcola dal punto in cui sei: se da lì si esce, dice il passo dopo (anche se la tua strada non è quella "del libro"); solo se da lì non si esce più dice di tornare indietro, e fin dove.
-    if (won || auto) return; if (PAGES[pi].compito && PAGES[pi].penna) { notaDi('compito-aiuto', vacanze(PAGES[pi]) ? "Holiday test: Giancarlo can’t help you." : "Class test: Giancarlo can’t help you."); SFX.no(); return; } const S = top();
+    if (won || auto) return; if (PAGES[pi].compito && (!casa && PAGES[pi].penna)) { notaDi('compito-aiuto', vacanze(PAGES[pi]) ? "Holiday test: Giancarlo can’t help you." : "Class test: Giancarlo can’t help you."); SFX.no(); return; } const S = top();
     if (!casa && !PRIMO_GIORNO(pi) && restanti() < 1 && !ultimoHint) { note("You’ve used up this month’s hints.", true, 3500); return; }
     let via = daQui(S), cella, chiave, msg;
     if (lv.finLinea && via) { const pf = perfettaDa(S); if (pf) via = pf; else { let b = stack.length - 2; while (b > 0 && !perfettaDa(stack[b])) b--; cella = stack[Math.max(0, b)].pos; chiave = 'f' + cella; msg = frase("You’d lose something this way. Go back to {a}", {a: name(lv, cella)}); via = null; } }
     if (msg) { /* già deciso: domenica, la linea perfetta da qui non c'è più */ } else if (via) { cella = via[S.path.length]; chiave = 'a' + S.pos + '>' + cella; msg = frase("From {da} go to {a}", {da: name(lv, S.pos), a: name(lv, cella)}); }
-    else { let b = stack.length - 2; while (b > 0 && !daQui(stack[b])) b--; cella = PAGES[pi].penna ? lv.start : stack[Math.max(0, b)].pos; chiave = 'i' + cella; msg = PAGES[pi].penna ? "There’s no way out from here. Start again." : frase("There’s no way out from here. Go back to {a}", {a: name(lv, cella)}); }
+    else { let b = stack.length - 2; while (b > 0 && !daQui(stack[b])) b--; cella = (!casa && PAGES[pi].penna) ? lv.start : stack[Math.max(0, b)].pos; chiave = 'i' + cella; msg = (!casa && PAGES[pi].penna) ? "There’s no way out from here. Start again." : frase("There’s no way out from here. Go back to {a}", {a: name(lv, cella)}); }
     if (!casa && !PRIMO_GIORNO(pi) && chiave !== ultimoHint) { if (restanti() < 1) { notaDi('aiuti-finiti', "No hints left for this month", true, 3500); SFX.no(); return; } const q = meseDi(pi);
       if ((usati[q] || 0) < AIUTI_MESE() - aiutiPersi(q)) {
         const nuovi = {...usati,[q]:(usati[q] || 0) + 1};
@@ -6362,7 +6448,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
       ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex, ey + 17); ctx.moveTo(ex - 8, ey + 9); ctx.lineTo(ex, ey + 17); ctx.lineTo(ex + 8, ey + 9); ctx.stroke(); txt('EXIT', ex, by + lv.H * cs + 44, 17, '#16161D', '"Chewy",cursive'); }
     // la linea a matita
     // Igor (19:24): tratto di matita un po' più fine e irregolare (quello grosso e liscio sarà della penna). Tre passate sovrapposte, tremolio fisso per ogni tratto (non balla).
-    const p = S.path, penna = !!PAGES[pi].penna; ctx.strokeStyle = penna ? '#5B2A86' : colLinea(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; const wm = Math.max(4, cs * 0.115);
+    const p = S.path, penna = !!(!casa && PAGES[pi].penna); ctx.strokeStyle = penna ? '#5B2A86' : colLinea(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; const wm = Math.max(4, cs * 0.115);
     for (let pass = 0; pass < (penna ? 1 : 3); pass++) { const amp = penna ? 0 : cs * (pass ? 0.03 : 0.018), sd = pass * 977; ctx.globalAlpha = penna ? 0.95 : pass ? 0.38 : 0.8; ctx.lineWidth = penna ? wm * 1.2 : pass ? wm * 0.5 : wm; ctx.beginPath();
       const J = (a, b) => (hash(a * 7.13 + b * 3.7 + sd) - 0.5) * 2 * amp;
       for (let i = 0; i < p.length; i++) { const x1 = cx(p[i]) + J(p[i], i), y1 = cy(p[i]) + J(i, p[i] + 11);
@@ -6465,7 +6551,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0) || sonnecchia(now)) {
     if (hintCell >= 0) { const hx = cx(hintCell), hy = cy(hintCell), ph = opz.calmo ? 0.5 : (Math.sin(now / 170) + 1) / 2; ctx.save(); ctx.fillStyle = 'rgba(120,225,135,' + (0.3 + 0.22 * ph) + ')'; ctx.beginPath(); ctx.arc(hx, hy, cs * 0.37, 0, 7); ctx.fill(); ctx.strokeStyle = '#1E9E4A';   /* Igor 25/12: verdi e un po' più piccoli */ ctx.lineWidth = Math.max(3.5, cs * 0.08); ctx.beginPath(); ctx.arc(hx, hy, cs * (0.29 + 0.04 * ph), 0, 7); ctx.stroke(); ctx.lineWidth = Math.max(2.5, cs * 0.05); ctx.setLineDash([cs * 0.15, cs * 0.11]); ctx.lineDashOffset = opz.calmo ? 0 : -now / 38; ctx.beginPath(); ctx.arc(hx, hy, cs * 0.43, 0, 7); ctx.stroke(); ctx.restore(); } else if (consOn) consiglioVia();
     requestAnimationFrame(draw);
   }
-  $('undo').addEventListener('click', () => { if (PAGES[pi].penna && stack.length > 1 && !won) { note("In pen you can’t erase. If you need to, Start again.", true, 2500); return; } if (gommaNascosta() && stack.length > 1 && !won) { note("Cecilia has hidden the eraser: you’ll find it again in a moment.", true, 2000); SFX.no(); return; } if (stack.length > 1 && !won) { stack.pop(); hintCell = -1; hud(); } });
+  $('undo').addEventListener('click', () => { if ((!casa && PAGES[pi].penna) && stack.length > 1 && !won) { note("In pen you can’t erase. If you need to, Start again.", true, 2500); return; } if (gommaNascosta() && stack.length > 1 && !won) { note("Cecilia has hidden the eraser: you’ll find it again in a moment.", true, 2000); SFX.no(); return; } if (stack.length > 1 && !won) { stack.pop(); hintCell = -1; hud(); } });
   $('again').addEventListener('click', restart); $('hint').addEventListener('click', chiediAiutoCondiviso);
   $('prev').addEventListener('click', () => open(pi - 1)); $('next').addEventListener('click', () => open(pi + 1));
   $('mappaTop').addEventListener('click', () => showMap(PAGES[pi].q, false));   /* Igor 21/11 01:37: la mappa sta nella barra nera, accanto alle impostazioni */

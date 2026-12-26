@@ -2466,18 +2466,18 @@ function note(t, bad, ms, parlante) {
     if (lv.bordi && S.rc) { const xi = n % lv.W, yi = lv.W + ((n / lv.W) | 0); if (lv.bordi[xi] >= 0 && S.rc[xi] + 1 > lv.bordi[xi]) return frase(formaPlurale(lv.bordi[xi], {one: "Colonna piena ({n} su {n}). Cerca un’altra strada.", other: "Colonna piena ({n} su {n}). Cerca un’altra strada."}), {n: lv.bordi[xi]}); if (lv.bordi[yi] >= 0 && S.rc[yi] + 1 > lv.bordi[yi]) return frase(formaPlurale(lv.bordi[yi], {one: "Riga piena ({n} su {n}). Cerca un’altra strada.", other: "Riga piena ({n} su {n}). Cerca un’altra strada."}), {n: lv.bordi[yi]}); if (n === lv.exit) return "Non puoi ancora uscire: fai diventare verdi tutti i numeri"; }   /* Igor 26/11: frasi in italiano chiaro */
     if (tn && tn.k === 'spillo' && !S.got[n] && S.spCol >= 0 && tn.col !== S.spCol) return 'Prima prendi tutti gli spilli di questo colore';
     if (n === lv.exit && lv.graffe && lv.graffe.some(([a, b]) => lv.type[a] && lv.type[a].k === 'graffa' && !S.got[a] !== !S.got[b])) return "Le graffette vanno in coppia: passa anche sull’altro quadretto agganciato";
-    if (tn && tn.k === 'fiotempo' && !S.got[n] && S.t + 1 > tn.t) return 'È appassito: bisognava arrivare prima';
+    if (tn && tn.k === 'fiotempo' && !S.got[n] && S.t + 1 > tn.t) return "È appassito: riprova e arrivaci prima";
     if (tn && tn.k === 'fiotardi' && !S.got[n] && S.t + 1 < tn.t) return 'Il bocciolo è ancora chiuso: si apre fra qualche passo';
-    if (tn && tn.k === 'cane') return 'Sul cagnolino non si passa';
+    if (tn && tn.k === 'cane') return "Sul cagnolino non si passa: giragli intorno";
     if (tn && tn.k === 'gatto') return 'Sul gatto non si passa'; if (tn && tn.k === 'topo') return 'Sul topo non si passa';
     if (n === lv.exit && lv.exactTurns >= 0 && !S.stars) { const cv = S.turns + (S.dir >= 0 && d !== S.dir ? 1 : 0); if (cv !== lv.exactTurns) return frase("Curve richieste: {obiettivo}. Curve fatte: {fatte}.", {obiettivo: lv.exactTurns, fatte: cv}); }
     if (n === lv.exit && lv.separa && !S.stars) { const U = S.used.slice(); U[n] = 1; if (!separati(lv, { used: U })) return 'Il gatto può ancora arrivare al topo: chiudigli la strada con la linea'; }
     if (lv.guards && lv.guards.some(g => g.sight[(g.d0 + ((S.t + 1) >> 1)) % 4].includes(n))) return "Il bidello guarda proprio lì: passa quando guarda da un’altra parte";
     if (tn && tn.k === 'risposta' && !tn.ok) { sbagli[n] = 1; return 'Risposta sbagliata: passa sul numero giusto'; }
     if (n === lv.exit && lv.domanda && S.stars > 0 && !lv.type.some((t, c) => t && t.k === 'risposta' && t.ok && S.got[c])) return frase("Il portone è chiuso: {domanda} = ?", {domanda: vista.testo});
-    if (tn && tn.k === 'sbarra' && (((S.t + 1) / 3) | 0) % 2 === 1) return 'La sbarra è chiusa';
+    if (tn && tn.k === 'sbarra' && (((S.t + 1) / 3) | 0) % 2 === 1) return "La sbarra è chiusa: torna quando è aperta";
     if (tn && tn.k === 'orario' && S.t + 1 < tn.t) return frase("Si apre al passo {richiesto}: il prossimo sarebbe il passo {attuale}", {richiesto: tn.t, attuale: S.t + 1});
-    if (tn && tn.k === 'cancellotempo' && S.t + 1 - S.tmr > tn.dur) return S.tmr < 0 ? 'Prima premi il bottone verde' : 'Il cancello si è richiuso';
+    if (tn && tn.k === 'cancellotempo' && S.t + 1 - S.tmr > tn.dur) return S.tmr < 0 ? 'Prima premi il bottone verde' : "Il cancello si è richiuso: dal bottone fai una strada più corta";
     if (tn && tn.k === 'conto' && lv.stars - S.stars < tn.need) return tn.need === 1 ? "Serve un fiorellino." : frase("Servono {n} fiorellini.", {n: tn.need});
     if (lv.punta && S.mina + 1 > lv.punta && !(tn && tn.k === 'temperino')) return 'La punta è finita: passa dal temperino';
     if (tn && tn.k === 'bicolore' && !S.got[n] && tn.col === S.lastCol) return "Adesso tocca a un fiorellino dell’altro colore";
@@ -3562,7 +3562,7 @@ function sticker(t, c, x, y, S, now) { // gli adesivi di Codex; se manca l'immag
     document.body.append(scia);
     setTimeout(() => scia.remove(),420);
   }
-  function festControlla() { const f = fest; if (f.pegs.filter(p => p.col === f.sbl).every(p => f.tocc[p.c])) { if (f.sbl < 2) { f.sbl++; f.punti += 100; SFX.apre(); f.banner = { txt: TESTI_NASTRI[f.sbl].banner, img: 'scritta-nastro-' + FCOL[f.sbl].n, sotto: '+100', col: FCOL[f.sbl].c, t0: performance.now() }; festPioggia(40); } else if (!f.tutto) { f.tutto = 1; f.punti += 200; SFX.apre(); f.banner = { txt: 'TUTTO ARCOBALENO!', img: 'scritta-tutto-arcobaleno', sotto: '+200 · continua a intrecciare', col: '#E0457B', t0: performance.now() }; festPioggia(90); festChiudiPrima(f); } } }
+  function festControlla() { const f = fest; if (f.pegs.filter(p => p.col === f.sbl).every(p => f.tocc[p.c])) { if (f.sbl < 2) { f.sbl++; f.punti += 100; SFX.apre(); f.banner = { txt: TESTI_NASTRI[f.sbl].banner, img: 'scritta-nastro-' + FCOL[f.sbl].n, sotto: '+100', col: FCOL[f.sbl].c, t0: performance.now() }; festPioggia(40); } else if (!f.tutto) { f.tutto = 1; f.punti += 200; SFX.apre(); f.banner = { txt: 'TUTTO ARCOBALENO!', img: 'scritta-tutto-arcobaleno', sotto: "+200 · tutte le puntine!", col: '#E0457B', t0: performance.now() }; festPioggia(90); festChiudiPrima(f); } } }
   /* Igor 20/12: finiti tutti i nastri non si aspetta la fine del minuto: si chiude subito e ogni secondo avanzato vale 5 punti, in più del massimo di 400 del foglio */
   const PUNTI_SECONDO_NASTRI = 5;
   function festChiudiPrima(f) { const resta = Math.max(0, Math.floor(tempoFesta(f) / 1000)); f.bonusTempo = resta * PUNTI_SECONDO_NASTRI; f.punti += f.bonusTempo; festHud(); setTimeout(() => { if (fest === f && !f.fine) festFine(); }, opz.calmo ? 500 : 1900); }

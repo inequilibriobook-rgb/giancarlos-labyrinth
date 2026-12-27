@@ -5,10 +5,13 @@ const C = 'labirinto-disegni', BASE = new URL('./', self.location).pathname;
 self.addEventListener('install', () => { self.skipWaiting(); });
 /* Senza rete (24/12): la pagina si chiede sempre alla rete, come prima; solo se la rete manca si riapre l'ultima copia vista. */
 const PG = 'labirinto-pagine', PAGINA = /^((en|fr|es|de|zh|settembre)\/|da-capo\/((en|fr|es|de|zh)\/)?)?(index\.html)?$/;
+const ultimePagine = new Map();
 async function pagina(e, p) {
   const k = self.location.origin + BASE + p.replace(/index\.html$/, ''), dallaRete = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' });   /* no-cache: si chiede sempre se c'e' una pagina nuova (GitHub la terrebbe ferma 10 minuti); se e' uguale non si riscarica */
   /* la copia si mette da parte appena arriva, anche se intanto si e' aperta quella vecchia */
-  e.waitUntil(dallaRete.then(r => { if (r.ok && !r.redirected) { const copia = r.clone(); return caches.open(PG).then(c => c.put(k, copia)); } }).catch(() => { /* senza rete o memoria piena */ }));
+  /* 27/12: una risposta vecchia arrivata in ritardo non copre quella piu' nuova (Codex) */
+  const turno = {}; ultimePagine.set(k, turno);
+  e.waitUntil(dallaRete.then(r => { if (r.ok && !r.redirected) { const copia = r.clone(); return caches.open(PG).then(c => { if (ultimePagine.get(k) === turno) return c.put(k, copia); }); } }).catch(() => { /* senza rete o memoria piena */ }));
   let copia = null; try { copia = await (await caches.open(PG)).match(k); } catch (x) { /* */ }
   if (!copia) { /* nessuna copia nostra: rete, e se manca quello che il browser ricorda (per esempio la pagina che rimanda alla lingua giusta) */
     const ricordo = async () => fetch(e.request.url, { cache: 'force-cache', credentials: 'same-origin' });

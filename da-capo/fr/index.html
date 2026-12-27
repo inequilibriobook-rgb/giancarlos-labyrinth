@@ -638,7 +638,7 @@
   #winStats .medN { border:2.5px solid #1FA23A !important; background:#E9F7EE !important; color:#14532D !important; } #winStats .medN img { width:30px; height:30px; vertical-align:middle; }
   #winStats .medP { display:block; margin:6px 4px 0; padding:6px 9px; background:#FFF6D6; border:2.5px dashed #E0A800; border-radius:12px 9px 14px 8px; color:#5A4300; }
 
-  @media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  @media (orientation:landscape) and (max-height:500px) and (min-width:480px) {
     #wrap { max-width:min(100%, 1000px); display:grid; grid-template-columns:minmax(262px, 36%) minmax(0, 1fr); grid-template-rows:auto auto auto auto minmax(0, 1fr) auto; }
     #wrap > #hud, #wrap > #tab, #wrap > #dots, #wrap > #tempo, #wrap > #astuccio, #wrap > #bar { grid-column:1; min-width:0; }
     #wrap > #hud { grid-row:1; } #wrap > #tab { grid-row:2; } #wrap > #dots { grid-row:3; } #wrap > #tempo { grid-row:4; } #wrap > #astuccio { grid-row:5; align-self:center; } #wrap > #bar { grid-row:6; }
@@ -1242,6 +1242,21 @@ html body #cardText .icons img.ico { min-width:0; flex:0 1 84px; max-width:100%;
 @media (max-height:620px) { #festaPromozione { padding:12px 14px 10px; } #festaPromozione canvas { width:min(100%, 40dvh) !important; } #festaPromozione button { font-size:16px; padding:6px 14px; } }
 .festaOrn { display:flex; justify-content:center; align-items:center; gap:8px; margin:10px 0 2px; } .festaOrn img { height:38px; width:auto; }
 .festaFiocco { display:block; margin:10px auto 4px; width:min(40vw,150px); height:auto; animation:vignPop .6s cubic-bezier(.3,1.6,.5,1) both; }
+
+/* C55: telefono piccolo girato. Le sei icone stanno su una riga, cosi' il titolo non si taglia */
+@media (orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:860px) {
+  html body #wrap > #tab #tabComandi { flex-wrap:nowrap; justify-content:space-between; gap:0; min-width:0; }
+  html body #wrap > #tab #tabComandi > * { flex:0 1 42px; min-width:0; width:42px; margin:0; padding-left:0; padding-right:0; }
+}
+@media (orientation:landscape) and (max-height:300px) and (min-width:480px) {
+  html body #wrap > #dots { display:none; }
+  html body #wrap > #bar button { min-height:44px; }
+}
+@media (orientation:landscape) and (max-height:275px) and (min-width:480px) {
+  html body #wrap > #tab #tabComandi > *, html body #wrap > #tab #tabComandi > * > img { height:34px; min-height:0; }
+  html body #wrap > #tab { padding-top:0; padding-bottom:0; } html body #wrap > #hud { padding-top:0; padding-bottom:0; }
+  html body #wrap > #bar { padding-top:3px !important; padding-bottom:3px !important; } html body #wrap > #bar button { padding:1px 3px !important; gap:0 !important; } html body #wrap > #bar button :is(img, svg) { height:20px !important; width:auto !important; }
+}
 </style>
 <style>
 /* 17/12: cartoleria sui telefoni piccoli. Prima la lista scorreva di lato di 28 px (titoli lunghi come « Kit di orientamento »)
@@ -1477,6 +1492,7 @@ html.compatibilita-inert [inert], html.compatibilita-inert [inert] * { pointer-e
   #album .albLibro > .row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:5px; }
   #album .row button { min-width:0; width:100%; min-height:44px; padding:4px 3px; font-size:13px!important; white-space:normal; overflow-wrap:anywhere; }
   #album #albCart .ti3 { width:20px; height:20px; }
+  #album #albCart, #album #albClose { font-size:14px !important; }
   #pag .card { overflow-x:hidden; }
   #pag .pr { display:grid; grid-template-columns:38px minmax(0,1fr); gap:4px 9px; }
   #pag .pn { grid-column:2; justify-self:end; width:auto; font-size:18px; }
@@ -2790,6 +2806,12 @@ const Leggibilita = (() => {
       const dato = JSON.parse(archivio.getItem(PFX + CHIAVE_ACQUISTO));
       if (!oggettoSalvato(dato)) return null;
       const coppie = Object.entries(dato);
+      if (coppie.some(([k]) => /^gl-costr(-c)?$/.test(k)) && coppie.some(([k]) => /^gl-compiti(-c)?$/.test(k))) {
+        const sc = Object.hasOwn(dato,'gl-costr-c') ? '-c' : '';
+        const attesi = ['gl-costr'+sc,'gl-compiti'+sc,'gl-note'+sc];
+        if (Object.hasOwn(dato,'gl-foil-crediti')) attesi.push('gl-foil-crediti');
+        return coppie.length === attesi.length && attesi.every(k => Object.hasOwn(dato,k) && campoRegistroValido(k,dato[k])) ? dato : null;
+      }
       if (coppie.length >= 1 && coppie.length <= 3 && coppie.some(([k]) => /^gl-costr(-c)?$/.test(k))) { const sc = Object.hasOwn(dato, 'gl-costr-c') ? '-c' : ''; return coppie.every(([k,v]) => campoRegistroValido(k,v) && ['gl-costr'+sc, 'gl-scorte'+sc, 'gl-foil-crediti'].includes(k)) ? dato : null; }
       if (coppie.length < 2 || !coppie.every(([chiave,v]) => campoRegistroValido(chiave,v))) return null;
       if (coppie.some(([k]) => /^gl-(compiti|note)(-c)?$/.test(k))) {
@@ -2806,7 +2828,7 @@ const Leggibilita = (() => {
       // Il Ritenta registra insieme il credito e il relativo guadagno o riscatto.
       if (coppie.some(([chiave]) => /^gl-(ritenta|ritenta-guad|voti|compito-base|lire-extra)(-c)?$/.test(chiave))) {
         const suffisso = Object.hasOwn(dato,'gl-ritenta-c') ? '-c' : '';
-        const campi = Object.hasOwn(dato,'gl-lire-extra'+suffisso) ? ['gl-ritenta','gl-ritenta-guad','gl-lire-extra'] : coppie.length === 2 ? ['gl-ritenta','gl-ritenta-guad'] : ['gl-ritenta','gl-voti','gl-compito-base'];
+        const campi = coppie.length === 3 && Object.hasOwn(dato,'gl-ritenta-guad'+suffisso) && Object.hasOwn(dato,'gl-compito-base'+suffisso) ? ['gl-ritenta','gl-ritenta-guad','gl-compito-base'] : Object.hasOwn(dato,'gl-lire-extra'+suffisso) ? ['gl-ritenta','gl-ritenta-guad','gl-lire-extra'] : coppie.length === 2 ? ['gl-ritenta','gl-ritenta-guad'] : ['gl-ritenta','gl-voti','gl-compito-base'];
         return coppie.length === campi.length && campi.every(k => Object.hasOwn(dato,k+suffisso)) ? dato : null;
       }
       if (Object.hasOwn(dato,'gl-regalo-lunedi')) return coppie.length === 2 && Object.hasOwn(dato,'gl-scorte') ? dato : null;   /* regalo del lunedì */
@@ -5017,7 +5039,7 @@ const Leggibilita = (() => {
   `;
 
   superficieTasti.textContent += `
-  @media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  @media (orientation:landscape) and (max-height:500px) and (min-width:480px) {
     #wrap > #note.alto.show {
       left:calc(max(262px,36%) / (2 * var(--z)));
       max-width:calc((max(262px,36%) - 16px) / var(--z));
@@ -5041,7 +5063,7 @@ const Leggibilita = (() => {
     transition:opacity .2s ease;
     translate:0 clamp(var(--salita-nota, 0px), calc(var(--limite-nota, 10000px) - 100%), 0px);
   }
-  @media (orientation:landscape) and (max-height:500px) and (min-width:560px) {
+  @media (orientation:landscape) and (max-height:500px) and (min-width:480px) {
     #wrap > #note.alto { translate:none; }
   }
   `;
@@ -5636,6 +5658,15 @@ function finDeduci() { lv.coord = !!(!casa && PAGES[pi] && PAGES[pi].coord && lv
     casa = null; malaPi = -1;
     if (!Number.isInteger(i) || i < 0 || i >= PAGES.length) return;
     matitoneFatto = false; liberaSequenze(); liberaStrati(); matitone2Fatto = false;
+    if (buioCv) { buioCv.width = buioCv.height = 0; buioCv = null; }
+    for (const immagini of [megaIm, imFesta]) {
+      for (const id of Object.keys(immagini)) {
+        const im = immagini[id];
+        im.onload = im.onerror = null;
+        im.removeAttribute('src');
+        delete immagini[id];
+      }
+    }
     if (fest) { fest = null; $('bar').style.visibility = ''; $('cardGo').textContent = "Compris, je joue !"; musUmore('relax'); }
     if (parla && i !== pi) parlaVia(true);
     rendiZaino(); pi = i; const P = PAGES[i];
@@ -5971,7 +6002,7 @@ function note(t, bad, ms, parlante) {
           else { const w = why(S, ds[0]); if (w) { avvisa(w, null, lv.nb(S.pos, ds[0])); SFX.no(); } } } break; }
       for (let f = 0; f < lv.fuses.length; f++) { const fu = lv.fuses[f]; if (T.lit[f] >= 0 && T.t === T.lit[f] + fu.k) boom.push({ x: (cx(fu.a) + cx(fu.b)) / 2, y: (cy(fu.a) + cy(fu.b)) / 2, t0: performance.now() }); }
       if (S.t === 0) registraTentativo();
-      if (!t0) t0 = oraGioco(); stack.push(T); aggiornaSveglia(); drawn += T.t - S.t; if (T.stars < S.stars) SFX.preso(); else SFX.passo(); presiOra(S, T);
+      if (!t0) t0 = oraGioco(); stack.push(T); aggiornaSveglia(); drawn += T.t - S.t; if (T.stars < S.stars) SFX.preso(); else SFX.passo(); presiOra(S, T); if (casa && casa.mega) megaPassa(T);
       { const a = T.path[T.path.length - 1], b = T.path[T.path.length - 2]; if (Math.abs(a % lv.W - b % lv.W) + Math.abs((a / lv.W | 0) - (b / lv.W | 0)) > 1) down = false; } /* dopo un salto (buco, molla) il dito va rialzato: così non si cancella la linea per sbaglio */ hintCell = -1; coordUntil = Math.min(coordUntil, performance.now() + 800); note('');
       if (T.pos === lv.exit) { win(); break; }
     }
@@ -6524,7 +6555,7 @@ function note(t, bad, ms, parlante) {
       $('casaD').classList.remove('ripresa');
       $('card').classList.remove('show');
     };
-    casaMostra('<p>' + testoHTML(r.tipo==='sera' ? "On reprend le labyrinthe du soir ?" : r.tipo==='costr' ? "On reprend le labyrinthe que tu construisais ?" : "On reprend la fête des rubans ?") + '</p>', "Reprendre", () => {
+    casaMostra('<p>' + testoHTML(r.mega === true ? "On reprend le méga labyrinthe ?" : r.tipo==='sera' ? "On reprend le labyrinthe du soir ?" : r.tipo==='costr' ? "On reprend le labyrinthe que tu construisais ?" : "On reprend la fête des rubans ?") + '</p>', "Reprendre", () => {
       const attuale = leggiSpeciale();
       if (!validaSpeciale(attuale) || attuale.tipo !== r.tipo || attuale.k !== r.k ||
           attuale.n !== r.n || attuale.f !== r.f || attuale.extra !== r.extra) {
@@ -6815,7 +6846,7 @@ function note(t, bad, ms, parlante) {
   const medConsegnato = k => { const P = PAGES[k]; return !!P && !!P.compito && !!P.penna && voti[k] !== undefined && !medScritto(k); };
   /* Quante medagliette vale una domenica: 1 con il terzo premio, 2 con l'arcobaleno, piu' 1 per ogni altra strada arcobaleno (x).
      Registro: 999 = dotazione iniziale, 2000+k = medagliette gia' date per la domenica k, 998 = medagliette rimaste aperte sui fogli normali restituite. */
-  const medDomenica = k => { const r = costrR(k); return (r.p >= 4 ? 2 : r.p === 3 ? 1 : 0) + (r.x || 0); };
+  const medDomenica = k => { const r = costrR(k); return (r.p >= 4 ? 2 : r.p === 3 && !r.senzaMed ? 1 : 0) + (r.x || 0); };
   function medAggiorna() {
     const registro = {...store.get(K('gl-ritenta-guad'), {})}, saldo = store.get(K('gl-ritenta'), 0);
     let credito = 0, cambiato = false, inizio = 0, base = null;
@@ -6912,7 +6943,7 @@ function note(t, bad, ms, parlante) {
   const costrMete = () => { const base = (costr.n - 1) * 2, max = COSTR_RECORD[opz.difficile ? 'c' : 'p'][costrScatola().muro + '-' + costr.flag] || base + 8, pari = x => base + 2 * Math.max(1, Math.round((max - base) * x / 2)); const facile = (PAGES[costr.k].q || 1) <= 3, su = (x, v) => base + 2 * Math.max(1, Math.round((v - base) * x / 2)), arco = costr.flag & 2 ? max - (opz.difficile && facile ? 4 : 2) : su(0.7, max), q = facile ? [0.22, 0.45, 0.67] : [0.36, 0.6, 0.75], a = su(q[0], arco), b = Math.max(a + 2, su(q[1], arco)), c = Math.max(b + 2, su(q[2], arco)), d = Math.max(c + 2, arco); return { base, mete: [a, b, c, d] }; };   /* il quarto è l'arcobaleno. Record veri (costruisci/record.json) e soglie del 24/12 sera: subagente, prototipi/costr-record/LEGGIMI.md, 102 record su 128 dimostrati massimi, 100 partite simulate per scatola. L'arcobaleno è il giro più lungo nel Pivello con i numeri da dicembre; altrove sta poco sotto, perché al massimo assoluto arrivava l'1-5% dei giocatori attenti */
   const COSTR_NOMI = { muro: "Muret", fiore: "Fleur", numero: "Numéros", freccia: "Flèche", astuccio: "Trousse" }, COSTR_GUIDE = { muro: "Muret : touche le bord entre deux cases.", fiore: "Fleur : {chi} doit la prendre avant de sortir.", numero: "Numéros : {chi} passe d’abord sur le 1, puis sur le 2.", freccia: "Flèche : {chi} ne sort que de ce côté. Touche-la pour la tourner.", astuccio: "Trousse : on ne passe pas par là." };
   /* COSTRUISCI TU, PUNTI E TRAGUARDI (Igor 24/12): come un foglio, 20/40/60 e 100 per l'arcobaleno; più 30 a gettone */
-  const COSTR_PUNTI = [0, 20, 40, 60, 100], COSTR_GETTONE = 30, costrR = k => { const r = costrReg[k]; return r && typeof r === 'object' ? { p: r.p | 0, s: r.s | 0, t: r.t | 0, g: r.g | 0, a: r.a | 0, f: r.f | 0, ...(r.h ? { h: r.h, n: r.n | 0 } : {}), ...(r.x ? { x: r.x | 0 } : {}), ...(Array.isArray(r.v) ? { v: r.v } : {}) } : { p: 0, s: 0, t: 0, g: 0, a: 0, f: 0 }; };
+  const COSTR_PUNTI = [0, 20, 40, 60, 100], COSTR_GETTONE = 30, costrR = k => { const r = costrReg[k]; return r && typeof r === 'object' ? { p: r.p | 0, s: r.s | 0, t: r.t | 0, g: r.g | 0, a: r.a | 0, f: r.f | 0, ...(r.h ? { h: r.h, n: r.n | 0 } : {}), ...(r.x ? { x: r.x | 0 } : {}), ...(r.senzaMed === true ? {senzaMed:true} : {}), ...(Array.isArray(r.v) ? { v: r.v } : {}) } : { p: 0, s: 0, t: 0, g: 0, a: 0, f: 0 }; };
   const costrOrma = path => { let x = 7; for (const c of path) x = (x * 31 + c + 1) % 1000000007; return x; }, costrRipetute = c => c.gioco || !costrQui(c.k) || !c.esito || !c.esito.path ? 0 : costrR(c.k).h === costrOrma(c.esito.path) ? costrR(c.k).n : (orme => Object.keys(costrReg).filter(k => { const r = costrR(k); return +k !== c.k && r.p > 0 && (orme.includes(r.h) || (r.v || []).some(h => orme.includes(h))); }).length)([costrOrma(c.esito.path), costrOrma(costrSpecchio(c.esito.path, c.n))]);   /* quante altre domeniche hanno già questa strada */
   const costrSpecchio = (path, n) => Array.from(path, c => (c % n) * n + ((c / n) | 0));
   const costrGiaUsata = (path, n) => { const orme = [costrOrma(path), costrOrma(costrSpecchio(path, n))];
@@ -7129,19 +7160,31 @@ function note(t, bad, ms, parlante) {
   function costrProva() { if (!costr.muri.size && !Object.keys(costr.pezzi).length) { $('costrG').textContent = "Mets d’abord quelques pièces sur la feuille."; SFX.no(); return; } const c = costr, r = igorCerca(c.n, c.muri, c.pezzi); c.cur = -1; c.cons = c.strada = null; c.esito = { path: r && r.path, premio: 0 }; c.passo = 0; c.prove = (c.prove || 0) + 1; if (!r) { SFX.no(); costrMostra(); return; } const p = r.path.length - 1; c.esito.premio = costrMete().mete.filter(m => p >= m).length; c.esito.rip = c.esito.premio > 1 ? Math.min(c.esito.premio - 1, costrRipetute(c)) : 0; c.esito.premio -= c.esito.rip;
     if (opz.calmo) { c.passo = p; costrMostra(); SFX.vinto(); return; } c.corre = 1; costrMostra(); const t = setInterval(() => { if (costr !== c || !$('costr').classList.contains('show')) { clearInterval(t); return; } c.passo++; SFX.passo(); if (c.passo >= p) { clearInterval(t); c.corre = 0; (c.esito.premio ? SFX.vinto : SFX.no)(); } costrMostra(); }, 170); }
   let costrMedGia = false;
-  function costrConsegna() { if (costr && costr.gioco) return costrFineGioco(); const c = costr, livelloCasa = CERVO(); inOrdineCasa(() => { if (costr !== c || !c.esito || CERVO() !== livelloCasa) return; const premio4 = c.esito.premio, premio = Math.min(3, premio4); rileggiCompiti(); let costrGuad = 0, costrGett = 0, costrFoil = false, costrMed = 0; costrMedGia = false;
+  function costrConsegna() { if (costr && costr.gioco) return costrFineGioco(); const c = costr, livelloCasa = CERVO(); inOrdineCasa(() => { if (costr !== c || !c.esito || CERVO() !== livelloCasa) return; rileggiCompiti();
+    if (costrQui(c.k) && c.esito.path) {
+      const grezzo = costrMete().mete.filter(m => c.esito.path.length - 1 >= m).length;
+      c.esito.rip = Math.min(Math.max(0, grezzo - 1), costrRipetute(c));
+      c.esito.premio = grezzo - c.esito.rip;
+    }
+    const premio4 = c.esito.premio, premio = Math.min(3, premio4); let costrGuad = 0, costrGett = 0, costrFoil = false, costrMed = 0; costrMedGia = false;
     if (costrQui(c.k)) { const r0 = costrR(c.k), r1 = { p: Math.max(r0.p, premio4), s: Math.min(999, Math.max(r0.s, c.esito.path.length - 1)), t: Math.min(9999, r0.t + (c.prove || 1)), g: r0.g, a: r0.a, f: r0.f, ...(premio4 > 0 && (premio4 >= r0.p || !r0.h) ? { h: costrOrma(c.esito.path), n: costrRipetute(c) } : r0.h ? { h: r0.h, n: r0.n } : {}), ...(r0.x ? { x: r0.x } : {}) };
       /* tutte le strade premiate della domenica restano segnate; un'altra strada arcobaleno, mai usata, vale una medaglietta in piu' */
       const usata = costrGiaUsata(c.esito.path, c.n), orma = costrOrma(c.esito.path), strade = new Set([...(r0.v || []), ...(r0.h ? [r0.h] : [])]);
       if (premio4 >= 4 && r0.p >= 4 && !usata) r1.x = Math.min(99, (r0.x || 0) + 1);
+      if (r1.p === 3 && (r0.p < 3 || r0.senzaMed) && (premio4 < 3 || usata)) r1.senzaMed = true;
       if (premio4 >= 3) strade.add(orma);
       if (strade.size) r1.v = [...strade].slice(-100);
-      costrMedGia = usata && r0.p >= 4 && premio4 >= 3;
+      costrMedGia = usata && premio4 >= 3;
       if (premio4 >= 4 && r0.p < 4) { r1.g = Math.max(0, 3 - Math.min(3, r0.a)); costrFoil = true; }
-      const dati = { [('gl-costr' + (CERVO() ? '-c' : ''))]: {...costrReg, [c.k]: r1} }; if (costrFoil) dati['gl-foil-crediti'] = Math.min(9999, (store.get('gl-foil-crediti', 0) | 0) + 1);
+      const dati = { [('gl-costr' + (CERVO() ? '-c' : ''))]: {...costrReg, [c.k]: r1} }; if (premio > (compiti[c.k] || 0) || (premio && noteM[c.k])) {
+        dati[K('gl-compiti')] = {...compiti, [c.k]:Math.max(compiti[c.k] || 0,premio)};
+        dati[K('gl-note')] = {...noteM};
+        delete dati[K('gl-note')][c.k];
+      }
+      if (costrFoil) dati['gl-foil-crediti'] = Math.min(9999, (store.get('gl-foil-crediti', 0) | 0) + 1);
       if (!registraEconomia(dati)) { $('costr').classList.remove('show'); return erroreCasa(() => { $('casaD').classList.remove('show'); $('costr').classList.add('show'); costrConsegna(); }); }
       costrReg = dati[('gl-costr' + (CERVO() ? '-c' : ''))]; c.prove = 0; costrGuad = costrPuntiDi(r1) - costrPuntiDi(r0); costrGett = costrFoil ? r1.g : 0; costrMed = medAggiorna(); } const prima = Math.min(3, compiti[c.k] || 0); const via = !!noteM[c.k], puntiPrima = totale(); const nuovaEstate = !costrQui(c.k) && premio > 0 && !compiti[SERBO + c.k]; if (nuovaEstate && !registraCompiti({...compiti, [SERBO + c.k]: 1}, {...noteM})) { $('costr').classList.remove('show'); return erroreCasa(() => { $('casaD').classList.remove('show'); $('costr').classList.add('show'); costrConsegna(); }); }
-    if (costrQui(c.k) && (premio > prima || via)) { const note2 = {...noteM}; delete note2[c.k]; if (!registraCompiti({...compiti, [c.k]: Math.max(prima, premio)}, note2)) { $('costr').classList.remove('show'); return erroreCasa(() => { $('casaD').classList.remove('show'); $('costr').classList.add('show'); costrConsegna(); }); } } $('costr').classList.remove('show'); costr = null; ptMostrati = totale(); hud(); scriviSpeciale(null); const poi = c.poi || (() => open(c.k)), lireN = costrQui(c.k) ? Math.max(0, premio - prima) * COMPITO_LIRE : nuovaEstate ? COMPITO_LIRE : 0;
+    if (costrQui(c.k) && premio && (premio > prima || via)) { compiti = {...compiti, [c.k]:Math.max(prima,premio)}; noteM = {...noteM}; delete noteM[c.k]; } $('costr').classList.remove('show'); costr = null; ptMostrati = totale(); hud(); scriviSpeciale(null); const poi = c.poi || (() => open(c.k)), lireN = costrQui(c.k) ? Math.max(0, premio - prima) * COMPITO_LIRE : nuovaEstate ? COMPITO_LIRE : 0;
     casaMostra('<img class="big" src="' + U(costrChi(c.k) + '-arrabbiata') + '" alt=""><p>« ' + testoHTML("Pff, que de pas ! Vous me le paierez !") + ' »</p>' + (costrGuad - costrGett * COSTR_GETTONE > 0 ? '<p class="casaL costrPt">' + simboli(1, premio4 >= 4, 0) + ' ' + testoHTML(frase("+{n} points au tableau", {n: costrGuad - costrGett * COSTR_GETTONE})) + '</p>' : '') + (costrMed ? '<p class="casaL costrMed"><img class="salvi" src="' + U('medaglietta') + '" alt=""> <b>' + testoHTML(frase(formaPlurale(costrMed, {one: "+{n} médaille ! Tu en as {totale}.", other: "+{n} médailles ! Tu en as {totale}."}), {n: costrMed, totale: ritenta})) + '</b></p>' : costrMedGia ? '<p class="casaL costrMed">' + testoHTML("Chemin déjà utilisé : pas de médaille. Essaie un chemin nouveau.") + '</p>' : '') + (costrGett ? '<p class="costrGt"><span class="gtFila" aria-hidden="true">' + '<b></b>'.repeat(costrGett) + '</span> ' + testoHTML(frase("Aides non utilisées : +{n} points", {n: costrGett * COSTR_GETTONE})) + '</p>' : '') + (lireN ? '<p class="casaL"><img class="salvi" src="' + U('salvadanaio') + '" alt=""> ' + testoHTML(frase("+{n} lires dans la tirelire", {n: lireN})) + '</p>' : '') + (costrFoil ? '<p class="costrFoil"><b>' + testoHTML(adesivi.length ? "Tu as gagné une vignette brillante ! Dans l’album, choisis laquelle de tes vignettes faire briller, quand tu veux." : "Tu as gagné une vignette brillante ! Tu l’utiliseras quand tu auras ta première vignette dans l’album.") + '</b></p>' : '') + arcDetto() + (via ? '<p><b>' + testoHTML(frase("Mot du maître effacé ! Points récupérés : {punti}.", {punti: Math.max(0, ptMostrati - puntiPrima)})) + '</b></p>' : ''), "Suivant", poi, costrQui(c.k) ? "Construis-en un autre" : "Encore un, juste pour essayer", () => costrApri(c.k, c.poi, true)); }); }
   /* IL MEGA LABIRINTO (Igor 27/12): si apre con tutto l'anno arcobaleno; 4 schermate in Pivello, 6 in Cervellone, una sotto l'altra.
      Ogni schermata e' un foglio normale gia' risolto (stesso generatore, seme fisso); l'uscita di una e' nella colonna d'ingresso della successiva. */
@@ -7179,7 +7222,7 @@ function note(t, bad, ms, parlante) {
     casaMostra(megaCoppia('ride') + '<p>« ' + testoHTML("L’arc-en-ciel toute l’année ?! Alors essayez NOTRE labyrinthe. Vous n’en sortirez jamais !") + ' »</p><p class="casaP">' + testoHTML(frase("{n} écrans pleins de cadeaux. Ceux que tu touches sont à toi, même si tu reviens en arrière.", {n})) + '</p>', "On entre !", () => megaApri(), "Plus tard", () => {}); $('casaD').dataset.x = 'no';   /* la X vuol dire « Piu' tardi », non « Entriamo » */
   }
   /* si presenta da solo una volta, appena tutto e' arcobaleno e non c'e' niente di aperto */
-  setInterval(() => { if (!EDIZIONE_PRIMO_ANNO || casa || fest || won || document.hidden || veli() || top().t > 0 || window.__senzaMega || !megaPronto() || megaReg().vis) return; megaOffri(); }, 2500);
+  setInterval(() => { if (!EDIZIONE_PRIMO_ANNO || casa || fest || won || document.hidden || veli() || $('festaPromozione')?.open || top().t > 0 || window.__senzaMega || !megaPronto() || megaReg().vis) return; megaOffri(); }, 2500);
   /* i premi toccati restano presi */
   function megaPassa(T) {
     const P = MEGA_PREMI[megaL()], r = megaReg(), nuovi = T.path.filter(c => Object.hasOwn(P, c) && !r.presi.includes(c));
@@ -7781,7 +7824,7 @@ function matitaParla(img, faccia, ms, testo, cella) { const chi = faccia && facc
     for (let i = 0; i < 4; i++) { const l = Math.min(H, lati[i]); d.style.setProperty('--corpo', corpi[i] + 'px'); d.querySelectorAll('.mpfW').forEach(e => { e.style.width = e.style.height = l + 'px'; const f = e.querySelector('.mpf'); if (f) f.style.height = l + 'px'; }); if (d.offsetHeight <= fascia - 6) break; }
     y0 = Math.max(2, (fascia - d.offsetHeight) / 2) + d.offsetHeight / 2; if (lato) y0 = innerHeight * 0.42; }
   d.style.left = x0 + 'px'; d.style.top = y0 + 'px';
-  const dx = hx - x0, dy = hy - y0, P = (k, sc, rot) => 'translate(calc(-50% + ' + (dx * k).toFixed(1) + 'px), calc(-50% + ' + (dy * k).toFixed(1) + 'px)) scale(' + sc + ') rotate(' + rot + 'deg)';
+  const dx = fascia && !chi ? 0 : hx - x0, dy = fascia && !chi ? 0 : hy - y0, P = (k, sc, rot) => 'translate(calc(-50% + ' + (dx * k).toFixed(1) + 'px), calc(-50% + ' + (dy * k).toFixed(1) + 'px)) scale(' + sc + ') rotate(' + rot + 'deg)';
   // CRESCE dal punto dove sei: due intermezzi (si stacca, poi rimbalza) e arriva al centro
   const su = d.animate([{ transform: P(1, 0.12, 0), opacity: 0.6 }, { transform: P(0.75, 0.42, -14), opacity: 1, offset: 0.35 }, { transform: fascia ? P(0.04, 1, 0) : P(0.2, 1.12, 7), offset: 0.75 }, { transform: P(0, 1, 0) }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
   const mpf = d.querySelector('.mpfW'); su.onfinish = () => { if (mpf.isConnected) mpf.animate([{ transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-4deg)' }], { duration: 1100, iterations: Infinity }); };
@@ -7789,7 +7832,7 @@ function matitaParla(img, faccia, ms, testo, cella) { const chi = faccia && facc
 let parla = null, parlaMat = true;
 /* TORNA giù: un intermezzo (si piega e saluta) e poi rimpicciolisce fino alla matitina sul foglio; col tocco succede subito */
 function parlaVia(subito) { const p = parla; if (!p) return; parla = null; clearTimeout(p.timer); const d = p.d; if (subito) { d.remove(); parlaFino = 0; return; } const cs0 = getComputedStyle(d).transform; d.getAnimations().forEach(a => a.cancel());
-  const giu = d.animate([{ transform: cs0 === 'none' ? p.P(0, 1, 0) : cs0 }, { transform: p.P(0, 1.1, -8), offset: 0.25 }, { transform: p.P(0.45, 0.55, 10), offset: 0.6 }, { transform: p.P(1, 0.12, 0), opacity: 0.4 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+  const giu = d.animate([{ transform: cs0 === 'none' ? p.P(0, 1, 0) : cs0 }, { transform: d.classList.contains('sopra') ? p.P(0, 0.92, -4) : p.P(0, 1.1, -8), offset: 0.25 }, { transform: p.P(0.45, 0.55, 10), offset: 0.6 }, { transform: p.P(1, 0.12, 0), opacity: 0.4 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
   giu.onfinish = () => { d.remove(); parlaFino = 0; }; parlaFino = performance.now() + 380; }
 document.addEventListener('pointerdown', () => { if (parla) parlaVia(); }, true);
 function scritta(txt, img, ms, faccia, classe) { if (faccia && img && SPR[img]) return matitaParla(img, faccia, ms); if (opz.calmo) return; const r = cv.getBoundingClientRect(), el = document.createElement(img && SPR[img] ? 'img' : 'div'); el.className = 'scrittaPop' + (classe ? ' ' + classe : ''); if (classe === 'bravo') el.style.fontSize = Math.round(Math.max(30, Math.min(76, innerWidth * 0.16, (innerWidth - 60) / ([...String(txt)].length * 0.62)))) + 'px';   /* « Gut gemacht! » è lungo il doppio di « Bravo! »: deve stare nello schermo */ if (img && SPR[img]) el.src = U(img); else el.textContent = txt; el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height * 0.4) + 'px'; document.body.appendChild(el);
@@ -8730,7 +8773,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0)) { requestAnimationFr
       if (!uffa) caricaSequenza('cuoricini');
     }
  const r = cv.getBoundingClientRect(), fascia = fasciaSopra(), lato = fascia ? fasciaLato() : 0, S = fascia ? Math.min(fascia - 30, 150) : Math.min(innerWidth, innerHeight) * (uffa ? 0.76 : 0.78), kx = r.left + tx + (0.5 - 0.175) * sm, ky = r.top + ty + (0.5 - 0.95) * sm, d = document.createElement('div'), pc = v => (v / 320 * 100).toFixed(2) + '%';
-    d.id = 'matitone'; if (uffa) d.className = 'uffa'; if (fascia) d.style.top = '14px'; if (lato) d.style.left = (lato - S) / 2 + 'px'; const T = uffa ? 6000 : 5200; d.style.setProperty('--T', T + 'ms'); const om = document.createElement('div'); om.id = 'matOmbra'; om.style.setProperty('--T', T + 'ms'); om.style.left = (r.left + tx - sm * 0.32) + 'px'; om.style.top = (r.top + ty - sm * 0.09) + 'px'; om.style.width = (sm * 0.64) + 'px'; om.style.height = (sm * 0.2) + 'px'; document.body.appendChild(om); /* l'ombra resta sul foglio: la matita si stacca da terra e vola verso di noi */ d.style.setProperty('--S', S + 'px'); const ux = uffa ? Math.max(0, Math.min(innerWidth * 0.2, 8 - ((innerWidth - S) / 2 + S * (0.01 - 0.31)))) : 0; d.style.setProperty('--ux', ux + 'px'); d.style.setProperty('--dx', (kx - (lato || innerWidth) / 2 - ux) + 'px');   /* con « Uffa! » la matita si sposta un poco a destra, così il fumetto a sinistra sta nello schermo */ d.style.setProperty('--dy', (ky - (fascia ? 14 + S / 2 : innerHeight / 2)) + 'px'); d.style.setProperty('--s0', (sm / S).toFixed(3));
+    d.id = 'matitone'; if (uffa) d.className = 'uffa'; if (fascia) d.style.top = '14px'; if (lato) d.style.left = (lato - S) / 2 + 'px'; const T = uffa ? 6000 : 5200; d.style.setProperty('--T', T + 'ms'); const om = document.createElement('div'); om.id = 'matOmbra'; om.style.setProperty('--T', T + 'ms'); om.style.left = (r.left + tx - sm * 0.32) + 'px'; om.style.top = (r.top + ty - sm * 0.09) + 'px'; om.style.width = (sm * 0.64) + 'px'; om.style.height = (sm * 0.2) + 'px'; document.body.appendChild(om); /* l'ombra resta sul foglio: la matita si stacca da terra e vola verso di noi */ d.style.setProperty('--S', S + 'px'); const ux = uffa ? Math.max(0, Math.min(innerWidth * 0.2, 8 - ((innerWidth - S) / 2 + S * (0.01 - 0.31)))) : 0; d.style.setProperty('--ux', ux + 'px'); d.style.setProperty('--dx', (fascia ? 0 : kx - (lato || innerWidth) / 2 - ux) + 'px'); if (fascia) om.hidden = true;   /* con « Uffa! » la matita si sposta un poco a destra, così il fumetto a sinistra sta nello schermo */ d.style.setProperty('--dy', (fascia ? 0 : ky - innerHeight / 2) + 'px'); d.style.setProperty('--s0', (sm / S).toFixed(3));
     // MATITONA RIFATTA (Igor, 20/11 ore 13:54, "fotogramma per fotogramma"): le facce di Codex in versione grande (640 px) stanno tutte nella pagina, una sola visibile per volta: cambio secco, mai due facce sovrapposte (prima, nelle dissolvenze, si vedevano sopracciglia mezze cancellate).
     // Le lacrime: UNA goccia per occhio alla volta, che nasce sotto l'occhio e scende; la successiva parte solo quando la prima è finita. Tutto è legato al tempo dell'animazione, così si può controllare fotogramma per fotogramma.
     const FACCE = ['matitina', 'matitina-occhi-chiusi', 'matitina-occhi-mezzi', 'matitina-languida', 'matitina-contenta', 'matitina-arrabbiata', 'matitina-triste'], G = n => (window.__IMG && window.__IMG['grande-' + n]) || '../../img/grande-' + n + '.webp';

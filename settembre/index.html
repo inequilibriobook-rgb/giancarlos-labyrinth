@@ -1341,12 +1341,12 @@ const Leggibilita = (() => {
     forbici: "Prendile: poi puoi tagliare UN muro solo, andandoci contro. Scegli bene!",
     pennarelli3: "Ne tieni uno alla volta: apre la porta del suo colore. Se ne prendi un altro, lasci il primo.",
     lavagna: "Qui la linea è di gesso: dopo 3 passi sparisce e lì puoi ripassare.",
-    frana: "Ci passi sopra una volta sola. Se le passi accanto due volte, frana e non passi più.",
+    frana: "Passaci sopra una sola volta. Se le passi accanto due volte, crolla e ti blocca la strada.",
     bianchetto: 'Col bianchetto puoi ripassare UNA volta sulla tua linea.',
     bianchetto2: "Prendilo: poi puoi incrociare UNA volta la tua linea.",
     bianchetto3: "Prendilo: poi puoi incrociare UNA volta la tua linea.",
     bianchetto4: "Prendilo: poi puoi incrociare UNA volta la tua linea.",
-    campanella: "Sotto leggi «pari» o «dispari»: ci passi solo se il tuo passo è così.",
+    campanella: "Sotto leggi «pari» o «dispari». Passa solo se il numero del tuo passo è dello stesso tipo.",
     tornelli: "Le frecce rosse sono porte: si passa solo nel verso della freccia.",
     macchia: "Si rovescia al passo scritto. Passaci prima: dopo è tutto macchiato e non passi.",
     macchia2: "Si rovescia al passo scritto. Passaci prima: dopo è tutto macchiato e non passi.",
@@ -1366,7 +1366,7 @@ const Leggibilita = (() => {
     interruttori: 'Il bottone apre i cancelli chiusi e chiude quelli aperti.',
     blocchi: "L’astuccio si spinge, non si tira.",
     numeri: "Passa sui numeri in ordine: 1, 2, 3…",
-    esatti: "Esci col numero esatto di passi della nuvoletta. Sul quadretto vedi a che passo sei.",
+    esatti: "Esci con il numero esatto di passi della nuvoletta. Sul quadretto leggi a che passo sei.",
     pochecurve: "In alto leggi quante curve ti restano.",
     pallina: "Va dritta e rimbalza sui muri, un passo ogni tuo passo. Non toccarla.",
     strette: "Sul cartello rosso vai dritto.",
@@ -1377,7 +1377,7 @@ const Leggibilita = (() => {
     alterni: 'Prendi tutti i fiorellini cambiando colore ogni volta.',
     calzini: "Preso un calzino, il prossimo dev’essere quello uguale.",
     somma: "Prendi solo i numeri che servono: esci quando la somma è quella scritta in alto.",
-    merenda: "Prendi tutti i fiorellini; la mela per ultima.",
+    merenda: "Prendi tutti i fiorellini. La mela va presa per ultima.",
     riempi: "Passa su tutti i quadretti rimasti.",
     sbarra: "Sta tre passi aperta e tre chiusa. Il numero dice fra quanto cambia.",
     timbro: "Salta ogni tre passi, sempre sugli stessi quadretti. Non toccarlo.",
@@ -1391,7 +1391,7 @@ const Leggibilita = (() => {
     apri: "Passa sul bottone rosso e il cancello si apre.",
     girandola: 'Dalla girandola esci girando a destra.',
     appassisce: 'Questi fiorellini appassiscono: il numero dice quanti passi ti restano per prenderli.',
-    evidenziatore: "Quando entri nella riga gialla, la passi tutta senza uscire.", spilli: "Prendili tutti. Finisci un colore, poi passa a un altro.", graffette: "Due quadretti hanno la stessa graffetta: passa su tutti e due o su nessuno.", zaino: 'Porta tutti i libri al banco. Nello zaino ne stanno solo due alla volta.', cane: "Se gli passi accanto abbaia, e tu scappi a caso lì vicino. Così perdi l’arcobaleno.", calamita: 'Se passi accanto alla calamita, ti tira dentro.', battaglia: "Il numero sul bordo dice quanti quadretti percorrere in quella riga o colonna."   /* parole di Igor, 26/11 */, coord: "Tocca in fretta il quadretto chiamato (lettera in alto, numero a sinistra): la barchetta appare e sparisce. Poi passa sui quadretti dell’elenco ed esci.",
+    evidenziatore: "Quando entri nella riga gialla, la passi tutta senza uscire.", spilli: "Prendili tutti. Finisci un colore, poi passa a un altro.", graffette: "Due quadretti hanno la stessa graffetta: passa su tutti e due o su nessuno.", zaino: "Porta tutti i libri al banco. Puoi tenerne al massimo due nello zaino.", cane: "Se gli passi accanto abbaia, e tu scappi a caso lì vicino. Così perdi l’arcobaleno.", calamita: 'Se passi accanto alla calamita, ti tira dentro.', battaglia: "Il numero sul bordo dice quanti quadretti percorrere in quella riga o colonna."   /* parole di Igor, 26/11 */, coord: "Tocca subito il quadretto chiamato (lettera in alto, numero a sinistra). La barchetta appare e sparisce. Poi passa sui quadretti in lista ed esci.",
     sboccia: "Il bocciolo si apre dal passo indicato. Finché è chiuso, di lì non passi.",
     curveesatte: "Esci col numero esatto di curve scritto in alto.",
     farfalla: "La farfalla va avanti e indietro, un quadretto ogni tuo passo. Acchiappala dove si posa.",
@@ -1409,10 +1409,10 @@ const Leggibilita = (() => {
     numeri: "Passa sui numeri in ordine.", esatti: 'Esci col numero di passi della nuvoletta.', pochecurve: 'Fai poche curve: in alto leggi quante te ne restano.', pallina: 'Non toccare la pallina.', strette: 'Sul cartello rosso vai dritto.', curve: 'Sul cartello blu gira.',
     peso: "Metti l’astuccio sul bottone grigio.", fossa: "Spingi l’astuccio nella fossa.", molle: 'La molla ti fa saltare un quadretto.', alterni: 'Prendi i fiorellini alternando i colori.', calzini: 'Prendi i calzini a coppie uguali.',
     somma: 'Raccogli i numeri: fai la somma scritta in alto.', merenda: 'Prendi la mela per ultima.', riempi: 'Passa su tutti i quadretti.', sbarra: 'Passa quando la sbarra è aperta.', timbro: 'Non toccare il timbro.', mosca: 'Non toccare la mosca.',
-    bidello: 'Non entrare nel giallo del bidello.', soldatini: 'Passa quando i soldatini non ci sono.', orario: "La porta con l’orologio si apre al passo scritto sopra.", timer: 'Il bottone verde apre il cancello per pochi passi.', conto: 'Prendi i fiorellini che la porta chiede.', temperino: 'Rifai la punta col temperino.',
-    domanda: 'Passa sul numero giusto: apre il portone.', girandola: 'Dalla girandola esci girando a destra.', appassisce: 'Prendi i fiorellini prima che appassiscano.', evidenziatore: 'Passa tutta la riga gialla in un colpo solo.', spilli: 'Prendi gli spilli un colore alla volta.', graffette: 'Graffette: tutte e due o nessuna.', zaino: 'Porta i libri al banco, due alla volta.', cane: 'Stai alla larga dal cagnolino: se abbaia, addio arcobaleno.', pericoli: 'Dietro al cagnolino ci sono dei guai: buco, olio, fossa.', calamita: 'Attento: la calamita ti tira dentro.', battaglia: 'Fai diventare verdi tutti i numeri.', coord: "Trova le barchette, poi passa dove erano nascoste.", sboccia: 'Aspetta che i boccioli si aprano, poi prendili.', curveesatte: 'Esci col numero di curve scritto in alto.', farfalla: 'Acchiappa le farfalle.', righello: 'Al massimo due passi dritti di fila.', separa: 'Dividi il gatto dal topo con la linea.', nastro: 'Il nastro ti porta avanti di un quadretto.', scivolo: 'Il buco verde ti porta sul cerchio verde.', ponte: 'Sul ponte vai dritto: lì la linea si incrocia.', finestre: 'Esci passando sui premi e non sulle penitenze.', parola: "Passa sulle lettere in ordine." };
+    bidello: 'Non entrare nel giallo del bidello.', soldatini: "A ogni tuo passo i soldatini si muovono di un quadretto. Passa quando la casella è libera o usa la matita appuntita.", orario: "La porta con l’orologio si apre al passo scritto sopra.", timer: 'Il bottone verde apre il cancello per pochi passi.', conto: 'Prendi i fiorellini che la porta chiede.', temperino: 'Rifai la punta col temperino.',
+    domanda: 'Passa sul numero giusto: apre il portone.', girandola: 'Dalla girandola esci girando a destra.', appassisce: 'Prendi i fiorellini prima che appassiscano.', evidenziatore: 'Passa tutta la riga gialla in un colpo solo.', spilli: 'Prendi gli spilli un colore alla volta.', graffette: 'Graffette: tutte e due o nessuna.', zaino: "Porta tutti i libri al banco. Puoi tenerne al massimo due nello zaino.", cane: 'Stai alla larga dal cagnolino: se abbaia, addio arcobaleno.', pericoli: 'Dietro al cagnolino ci sono dei guai: buco, olio, fossa.', calamita: 'Attento: la calamita ti tira dentro.', battaglia: 'Fai diventare verdi tutti i numeri.', coord: "Trova le barchette, poi passa dove erano nascoste.", sboccia: 'Aspetta che i boccioli si aprano, poi prendili.', curveesatte: 'Esci col numero di curve scritto in alto.', farfalla: 'Acchiappa le farfalle.', righello: 'Al massimo due passi dritti di fila.', separa: 'Dividi il gatto dal topo con la linea.', nastro: 'Il nastro ti porta avanti di un quadretto.', scivolo: 'Il buco verde ti porta sul cerchio verde.', ponte: 'Sul ponte vai dritto: lì la linea si incrocia.', finestre: 'Esci passando sui premi e non sulle penitenze.', parola: "Passa sulle lettere in ordine." };
   // le parole da scrivere (variante dei numeri): in modalità Cervellone si vede solo l'indizio
-  const DEFIN = { "parola.a1.g070": 'Fa miao.', "parola.a1.g077": 'La mangi al compleanno.', APE: 'Fa il miele.', UVA: 'Diventa vino.', BLU: 'Il colore del mare.', "parola.a1.g028": 'Abbaia.', "parola.a1.g063": 'Di notte è in cielo.', MELA: 'Frutto rosso o verde.', SOLE: 'Di giorno è in cielo.', NAVE: 'Va per mare.', PANE: 'Si compra dal fornaio.', RANA: 'Fa cra cra.', NIDO: 'La casa degli uccelli.', BANCO: 'A scuola ci stai seduto.', LIBRO: 'Si legge.', FIORE: 'Sboccia in primavera.', ZAINO: 'Lo porti sulle spalle.', TRENO: 'Corre sui binari.', PIUMA: 'È leggerissima.', SCUOLA: 'Ci vai ogni mattina.', "parola.a1.g084": 'In autunno cade.', "parola.a1.g091": 'Pulisce la lavagna.', MAESTRO: 'Sta in cattedra.', CESTINO: 'Ci butti la carta.', QUADERNI: 'Hanno righe o quadretti.', "parola.a1.g133": 'Scrive e si tempera.', "parola.a1.g161": 'Si mette a Carnevale.', "parola.a1.g189": "Fiore giallo dell’8 marzo.", "parola.a1.g217": 'Dolce di Pasqua con le ali.', "parola.a1.g245": 'Frutto rosso che va in coppia.', "parola.a1.g273": 'Arriva a fine anno con i voti.', "parola.a1.g301": "Niente scuola per tutta l’estate.", "parola.a1.g329": 'Al sole si scioglie.', "parola.a1.g357": 'Sabbia, mare e ombrelloni.' };
+  const DEFIN = { "parola.a1.g070": "Fa miao e fa le fusa.", "parola.a1.g077": "Al compleanno ci metti sopra le candeline.", APE: 'Fa il miele.', UVA: 'Diventa vino.', BLU: 'Il colore del mare.', "parola.a1.g028": "Abbaia e scodinzola.", "parola.a1.g063": "Di notte illumina il cielo. A volte è una falce.", MELA: 'Frutto rosso o verde.', SOLE: 'Di giorno è in cielo.', NAVE: 'Va per mare.', PANE: 'Si compra dal fornaio.', RANA: 'Fa cra cra.', NIDO: 'La casa degli uccelli.', BANCO: 'A scuola ci stai seduto.', LIBRO: 'Si legge.', FIORE: 'Sboccia in primavera.', ZAINO: 'Lo porti sulle spalle.', TRENO: 'Corre sui binari.', PIUMA: 'È leggerissima.', SCUOLA: 'Ci vai ogni mattina.', "parola.a1.g084": "Cresce sul ramo e cade in autunno.", "parola.a1.g091": "Assorbe l’acqua e pulisce la lavagna.", MAESTRO: 'Sta in cattedra.', CESTINO: 'Ci butti la carta.', QUADERNI: 'Hanno righe o quadretti.', "parola.a1.g133": "Scrive con la mina e si tempera.", "parola.a1.g161": "A Carnevale ti copre il viso.", "parola.a1.g189": "Ha palline gialle. Si regala l’8 marzo.", "parola.a1.g217": "Dolce di Pasqua a forma di uccello.", "parola.a1.g245": "Frutto rosso con nocciolo, spesso in coppia.", "parola.a1.g273": "A fine anno ti dice tutti i voti.", "parola.a1.g301": "D’estate la scuola chiude e cominciano le…", "parola.a1.g329": "Lo mangi nel cono. Al sole si scioglie.", "parola.a1.g357": "Una distesa di sabbia in riva al mare." };
   const faiDi = (k, P) => k === 'parola' ? (opz.difficile ? frase("Scrivi la parola. Indizio: «{indizio}»", {indizio: DEFIN[P.parolaId || P.parola] || ''}) : frase("Scrivi {parola}: passa sulle lettere in ordine.", {parola: P.parola})) + (P.els.some(e => /^esche/.test(e)) ? ' Attento: ci sono lettere in più che non sono nella parola.' : '') : FAI[k], numTxt = t => PAGES[pi].parola ? lettereDi(PAGES[pi])[t.n - 1] : String(t.n);
   // adesivi di Codex usati sul foglio; se un'immagine non si carica resta il disegno provvisorio
   const SPR = {}, TINT = {}, porcoPuntiT = () => store.get(K('gl-porcospino'), {});
@@ -1990,7 +1990,7 @@ const Leggibilita = (() => {
     if (TEMPO.includes(id) && tempoUsato()) { note("Un solo aiuto per il tempo su ogni foglio.", true, 3000); return; }
     if (ancoraAttivo(id === 'righello' && righello, 6000, righello && righello.celle[0]) || ancoraAttivo(id === 'squadra' && squadra, 6000, squadra && squadra.celle[0]) || ancoraAttivo(id === 'compasso' && compasso, 6000, compasso && compasso.c) || ancoraAttivo(id === 'occhiali' && occhiali, 8000)) { note('Lo stai già usando: guarda il foglio.', false, 2500); return; }   /* doppio tocco: si paga una volta sola */
     if (['righello', 'squadra', 'compasso', 'graffetta'].includes(id) && unPasso(S)) { note("Ti manca solo un passo: l’attrezzo resta tuo!", false, 3000); return; }
-    if (id === 'righello') { const via = daQui(S); if (!via) { notaDi('righello-bloccato', "Da qui non si esce. Torna indietro.", true, 3000); SFX.no(); return; } const tratto = righelloFino(S, via); if (!righelloBivi) { note("La strada è una sola: il righello resta tuo.", false, 3500); return; } righello = { celle: tratto, t0: performance.now() }; notaDi('righello-guida', "Righello magico: segui la riga tratteggiata."); }
+    if (id === 'righello') { const via = daQui(S); if (!via) { notaDi('righello-bloccato', "Da qui non si esce. Torna indietro.", true, 3000); SFX.no(); return; } const tratto = righelloFino(S, via); if (!righelloBivi) { note("Nessun bivio vicino. Il righello resta tuo.", false, 3500); return; } righello = { celle: tratto, t0: performance.now() }; notaDi('righello-guida', "Righello magico: segui la riga tratteggiata."); }
     else if (id === 'compasso') { if (!mosseDa(S).length || !daQui(S)) { notaDi('compasso-bloccato', "Da qui non ti puoi muovere. Torna indietro.", true, 3000); SFX.no(); return; } const giro = compassoApri(S); if (!giro.rossi) { note("Nessun rosso in vista: il compasso resta tuo.", false, 3500); return; } compasso = { c: S.pos, celle: giro.celle, raggio: giro.raggio, t0: performance.now() }; giro.celle.some(v => v[1] === 2) ? note("Verde si esce, rosso no. Per il giallo conta come arrivi.", false, 5000) : notaDi('compasso-guida', "Compasso: verde si esce, rosso no."); }
     else if (id === 'squadra') { if (!daQui(S)) { notaDi('squadra-bloccata', "Da qui non si esce. Torna indietro.", true, 3000); SFX.no(); return; } modoAtt = modoAtt === id ? '' : id; squadraP = -1; note(modoAtt ? "Posa la squadra dove vuoi." : '', false, 4000); pinBarra(); astuccio(); return; }
     else if (id === 'graffetta') { if (graffa && graffa.k === stack.length - 1 && graffa.c === S.pos) { note("La graffetta è già qui."); return; }
@@ -2086,7 +2086,7 @@ const Leggibilita = (() => {
   /* la squadra è una L: angolo più due braccia (2 quadretti nei fogli piccoli, 3 nei grandi); g = giro, 0-3 */
   const squadraBanda = (c, g) => { const x = c % lv.W, y = (c / lv.W) | 0, n = lv.N <= 36 ? 2 : 3, r = [c]; for (const d of [g, (g + 1) % 4]) for (let k = 1; k <= n; k++) { const a = x + [0, 1, 0, -1][d] * k, b = y + [-1, 0, 1, 0][d] * k; if (a >= 0 && b >= 0 && a < lv.W && b < lv.H) r.push(b * lv.W + a); } return r; };
   function squadraTocca(c) { if (c === squadraP) squadraG = (squadraG + 1) % 4; else { squadraP = c; let m = 0; for (let g = 0; g < 4; g++) { const n = squadraBanda(c, (squadraG + g) % 4).length; if (n > m) { m = n; squadraG = (squadraG + g) % 4; } } } SFX.passo(); note("Toccala per girarla, poi premi Controlla.", false, 3500); pinBarra(); }
-  function squadraControlla() { const c = squadraP, S = top(); if (c < 0 || modoAtt !== 'squadra' || won || fest) return; const via = daQui(S); if (!via) return;  const banda = squadraBanda(c, squadraG), verdi = banda.filter(q => via.includes(q)); squadra = { celle: [S.pos], c, g: squadraG, banda, verdi, via: via.slice(), t0: performance.now() }; modoAtt = ''; squadraP = -1; pinBarra(); note(verdi.length ? "Le frecce seguono una strada che esce." : "Quella strada non passa mai di qui!", false, 5000); consuma('squadra'); }
+  function squadraControlla() { const c = squadraP, S = top(); if (c < 0 || modoAtt !== 'squadra' || won || fest) return; const via = daQui(S); if (!via) return;  const banda = squadraBanda(c, squadraG), verdi = banda.filter(q => via.includes(q)); squadra = { celle: [S.pos], c, g: squadraG, banda, verdi, via: via.slice(), t0: performance.now() }; modoAtt = ''; squadraP = -1; pinBarra(); note(verdi.length ? "Le frecce seguono una strada che esce." : "La strada passa altrove. Prova in un altro punto.", false, 5000); consuma('squadra'); }
   function squadraDisegna(now) { const q = (c, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(cx(c) - cs * 0.44, cy(c) - cs * 0.44, cs * 0.88, cs * 0.88); ctx.globalAlpha = 1; };
     const elle = (banda, col, a) => { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, cs * 0.07); ctx.lineJoin = 'round'; banda.forEach(c => { ctx.strokeRect(cx(c) - cs * 0.45, cy(c) - cs * 0.45, cs * 0.9, cs * 0.9); }); ctx.restore(); };
     if (modoAtt === 'squadra' && squadraP >= 0) { const L = squadraBanda(squadraP, squadraG); L.forEach(c => q(c, '#4C8FD6', 0.24)); elle(L, '#2F5283', 0.75); sp('squadra', cx(squadraP), cy(squadraP), cs * 0.62, 0.95, squadraG * Math.PI / 2); }
@@ -2108,7 +2108,7 @@ const Leggibilita = (() => {
   function bersTocca(c) { const id = modoAtt; let nuovo = null;
     if (id === 'forbici') { const r = cv.getBoundingClientRect(), fx = attPunto ? (attPunto.clientX - r.left - bx) / cs - c % lv.W : 0.5, fy = attPunto ? (attPunto.clientY - r.top - by) / cs - ((c / lv.W) | 0) : 0.5; const lati = [fy, 1 - fx, 1 - fy, fx].map((d, k) => [d, k]).filter(([, k]) => { const n = lv.nb(c, k); return n >= 0 && !(lv.open[c] & A_LATI[k]) && stessoSchermo(c, n); }).sort((a, b) => a[0] - b[0]); if (lati.length) nuovo = { c, d: lati[0][1], n: lv.nb(c, lati[0][1]) }; }
     else { const t = lv.type[c]; if (c === lv.exit || (t && !top().path.includes(c))) nuovo = { c }; }
-    if (!nuovo) { note(id === 'forbici' ? "Qui non c’è un muretto da tagliare." : "Tocca un oggetto o l’uscita.", true, 3000); SFX.no(); return; }
+    if (!nuovo) { note(id === 'forbici' ? "Qui manca il muretto. Tocca un altro lato." : "Tocca un oggetto o l’uscita.", true, 3000); SFX.no(); return; }
     bersP = nuovo; SFX.passo(); note(id === 'forbici' ? "Taglio questo? Premi Taglia." : "Fin qui? Premi Srotola.", false, 3500); pinBarra(); }
   function bersControlla() { if (won || fest || !bersP) return; if (modoAtt === 'forbici') forbiciTaglia(); else if (modoAtt === 'gomitolo') gomitoloSrotola(); }
   const bersFine = () => { modoAtt = ''; bersP = null; pinBarra(); astuccio(); };
@@ -2188,14 +2188,14 @@ const Leggibilita = (() => {
     const paga = (costo, beni) => {
       const totaleSpeso = spese + costo;
       if (!registraEconomia({...beni, [K('gl-spese')]:totaleSpeso})) {
-        mostraCart('Non sono riuscito a salvare l’acquisto. Le tue lire sono al sicuro.');
+        mostraCart("Acquisto non salvato. Hai ancora le tue lire. Riprova.");
         return false;
       }
       spese = totaleSpeso;
       if (costo) SFX.preso();
       return true;
     };
-    const rifiuta = () => mostraCart("Nel frattempo qualcosa è cambiato. Controlla il salvadanaio e gli oggetti.");
+    const rifiuta = () => mostraCart("Acquisto annullato. Controlla le lire e le scorte.");
     if (id.startsWith('a-') || id.startsWith('kit-')) {
       const a = ATTREZZI.find(x => x[0] === id.slice(2));
       const kit = KIT.find(k => 'kit-' + k.id === id);
@@ -2457,8 +2457,8 @@ function note(t, bad, ms, parlante) {
     if (tf && tf.k === 'girandola' && S.dir >= 0 && d !== (S.dir + 1) % 4) return 'Dalla girandola esci girando a destra';
     if (tf && tf.k === 'ponte' && S.dir >= 0 && d !== S.dir) return 'Sul ponte vai dritto';
     if (S.used[n] && lv.lav && lv.lav[n]) return 'Il gesso è ancora fresco: sparisce dopo 3 passi';
-    if (S.used[n]) return 'Lì sei già passato: la linea non si può incrociare' + (PAGES[pi].penna ? '' : ': torna indietro');
-    { const tn0 = lv.type[n]; if (tn0 && tn0.k === 'frana' && S.got[n] >= 2) return 'La fossa è franata: di qui non si passa più'; if (tn0 && tn0.k === 'pari' && (S.t + 1) % 2 !== tn0.p) return tn0.p ? "La campanella suona solo ai passi dispari." : "La campanella suona solo ai passi pari."; if (lv.tcov && S.t + 1 >= lv.tcov[n]) return 'Il calamaio si è rovesciato: lì è tutto macchiato'; if (tn0 && tn0.k === 'portacol' && S.pen !== tn0.col) return MESSAGGIO_PENNARELLO[tn0.col] || 'Serve il pennarello di quel colore'; }
+    if (S.used[n]) return "Qui sei già passato. Scegli un altro quadretto." + (PAGES[pi].penna ? '' : ': torna indietro');
+    { const tn0 = lv.type[n]; if (tn0 && tn0.k === 'frana' && S.got[n] >= 2) return "La fossa è franata. Cerca un’altra strada."; if (tn0 && tn0.k === 'pari' && (S.t + 1) % 2 !== tn0.p) return tn0.p ? "La campanella suona solo ai passi dispari." : "La campanella suona solo ai passi pari."; if (lv.tcov && S.t + 1 >= lv.tcov[n]) return 'Il calamaio si è rovesciato: lì è tutto macchiato'; if (tn0 && tn0.k === 'portacol' && S.pen !== tn0.col) return MESSAGGIO_PENNARELLO[tn0.col] || 'Serve il pennarello di quel colore'; }
     const tn = lv.type[n];
     if (lv.maxRun && S.dir === d && S.run + 1 > lv.maxRun) return 'Troppo dritto: qui devi girare';
     if (S.ev && !(tn && tn.k === 'evid' && !S.got[n])) return 'Prima finisci la riga gialla';
@@ -2469,7 +2469,7 @@ function note(t, bad, ms, parlante) {
     if (tn && tn.k === 'fiotempo' && !S.got[n] && S.t + 1 > tn.t) return "È appassito: riprova e arrivaci prima";
     if (tn && tn.k === 'fiotardi' && !S.got[n] && S.t + 1 < tn.t) return 'Il bocciolo è ancora chiuso: si apre fra qualche passo';
     if (tn && tn.k === 'cane') return "Sul cagnolino non si passa: giragli intorno";
-    if (tn && tn.k === 'gatto') return 'Sul gatto non si passa'; if (tn && tn.k === 'topo') return 'Sul topo non si passa';
+    if (tn && tn.k === 'gatto') return "Gira intorno al gatto."; if (tn && tn.k === 'topo') return "Gira intorno al topo.";
     if (n === lv.exit && lv.exactTurns >= 0 && !S.stars) { const cv = S.turns + (S.dir >= 0 && d !== S.dir ? 1 : 0); if (cv !== lv.exactTurns) return frase("Curve richieste: {obiettivo}. Curve fatte: {fatte}.", {obiettivo: lv.exactTurns, fatte: cv}); }
     if (n === lv.exit && lv.separa && !S.stars) { const U = S.used.slice(); U[n] = 1; if (!separati(lv, { used: U })) return 'Il gatto può ancora arrivare al topo: chiudigli la strada con la linea'; }
     if (lv.guards && lv.guards.some(g => g.sight[(g.d0 + ((S.t + 1) >> 1)) % 4].includes(n))) return "Il bidello guarda proprio lì: passa quando guarda da un’altra parte";
@@ -2485,18 +2485,18 @@ function note(t, bad, ms, parlante) {
     if (tn && tn.k === 'merenda' && !S.got[n] && S.stars !== 1) return 'La mela si prende per ultima: prima tutto il resto';
     if (n === lv.exit && lv.riempi && S.t + 1 !== lv.exact && !S.stars) return 'Devi passare su tutti i quadretti';
     if (n === lv.exit && lv.sum > 0 && S.sum !== lv.sum && !S.stars) return frase("La somma deve essere {obiettivo}. Ora hai {somma}.", {obiettivo: lv.sum, somma: S.sum});
-    if (tf && S.dir >= 0 && tf.k === 'stretta' && d !== S.dir) return 'Qui non puoi girare';
+    if (tf && S.dir >= 0 && tf.k === 'stretta' && d !== S.dir) return "Qui devi andare dritto.";
     if (tf && S.dir >= 0 && tf.k === 'curva' && d === S.dir) return 'Qui devi girare';
     if (lv.maxTurns >= 0 && S.dir >= 0 && d !== S.dir && S.turns >= lv.maxTurns) return 'Hai già fatto tutte le curve che puoi: adesso solo dritto';
     if (n === lv.exit && lv.exact > 0 && S.t + 1 !== lv.exact && !S.stars) { const k = S.t + 1, poco = k < lv.exact; passoFinto = { a: S.pos, b: n, k, t0: performance.now() }; return frase("Sbagliato! Servono {obiettivo} passi e non {fatti}.", {obiettivo: lv.exact, fatti: k}); }   /* Igor 23/11: l'ultimo passo si fa vedere, poi «sbagliato» e il perché */
-    if (tn && tn.k === 'esca') return opz.difficile ? 'Non è la lettera giusta' : frase("La lettera {lettera} non è nella parola {parola}: lì non si passa.", {lettera: escaLettera(n), parola: PAGES[pi].parola});
-    if (tn && tn.k === 'numero' && !S.got[n] && tn.n !== S.next) return PAGES[pi].parola ? (opz.difficile ? 'Non è la lettera giusta' : frase("Prima la lettera {lettera}.", {lettera: lettereDi(PAGES[pi])[S.next - 1]})) : frase("Prima il numero {numero}.", {numero: S.next});
+    if (tn && tn.k === 'esca') return opz.difficile ? "Cerca la prossima lettera." : frase("La lettera {lettera} non è nella parola {parola}: lì non si passa.", {lettera: escaLettera(n), parola: PAGES[pi].parola});
+    if (tn && tn.k === 'numero' && !S.got[n] && tn.n !== S.next) return PAGES[pi].parola ? (opz.difficile ? "Cerca la prossima lettera." : frase("Prima la lettera {lettera}.", {lettera: lettereDi(PAGES[pi])[S.next - 1]})) : frase("Prima il numero {numero}.", {numero: S.next});
     if (tn && tn.k === 'fossa' && !S.got[n]) return "C’è la fossa: spingici dentro l’astuccio";
     if (tn && tn.k === 'cancello' && tn.peso !== undefined && !S.blk[tn.peso]) return "Il cancello si apre con l’astuccio sul bottone grigio";
-    if (tn && tn.k === 'molla') return "Dopo la molla non c’è posto per atterrare";
-    if (S.blk[n]) return "L’astuccio non si sposta: dietro è occupato";
+    if (tn && tn.k === 'molla') return "Dopo la molla non c’è spazio. Prova da un altro lato.";
+    if (S.blk[n]) return "Dietro l’astuccio è occupato. Spingilo da un altro lato.";
     if (tn && tn.k === 'porta' && !S.got[n] && !S.keys[tn.id]) return 'Serve la chiave di quel colore';
-    if (tn && tn.k === 'cancello' && !(tn.open ^ ((S.tog >> tn.grp) & 1))) return 'Il cancello è chiuso: serve il bottone';
+    if (tn && tn.k === 'cancello' && !(tn.open ^ ((S.tog >> tn.grp) & 1))) return "Il cancello è chiuso. Premi il bottone.";
     if (n === lv.exit && S.stars > 0) return S.next <= nNum ? 'Prima tutti i numeri' : lv.coord ? frase("Prima passa per {caselle}", {caselle: elencoCon(fioCells.filter(c => !S.got[c]).map(nomeCasa))}) : mancanti(S);   /* Igor 24/11: dire COSA manca (spilli, calzini…), non sempre «fiorellini» */
     for (const m of lv.monsters) { const a = monAt(m, S.t), b = monAt(m, S.t + 1); if (b === n || (a === n && b === S.pos)) return m.sold ? "Lì c’è il soldatino di ronda: aspetta che passi" : m.palla ? 'Lì ti scontri con la pallina' : m.hop ? 'Lì ti scontri col timbro' : m.cyc ? 'Lì ti scontri con la mosca' : 'Lì ti scontri con lo Scarabocchio'; }
     return '';
@@ -3031,7 +3031,7 @@ function note(t, bad, ms, parlante) {
       if (!registraEconomia({[K('gl-ritenta')]:disponibili-1,[K('gl-voti')]:nuoviVoti,[K('gl-compito-base')]:base})) {
         let avviso = $('cardText').querySelector('.erroreRitenta');
         if (!avviso) { avviso = document.createElement('span'); avviso.className = 'erroreRitenta'; avviso.setAttribute('role','alert'); bottone.after(avviso); }
-        avviso.textContent = ' '+"Salvataggio non riuscito";
+        avviso.textContent = ' '+"Salvataggio non riuscito. Riprova.";
         return;
       }
       ritenta = disponibili-1; voti = nuoviVoti; tent = tentativi;
@@ -3075,12 +3075,12 @@ function note(t, bad, ms, parlante) {
   function hint() { if (caccia && !won) { caccia.aiuto = performance.now(); mossaT = caccia.aiuto; SFX.pop(); return; }   /* la caccia non consuma aiuti: Igor mostra il quadretto, ma niente secondo in più */ // un consiglio si paga solo se è NUOVO: richiedere lo stesso (stesso cerchietto) non costa niente
     // Igor (19:33): MAI consigli falsi. Il consiglio si calcola dal punto in cui sei: se da lì si esce, dice il passo dopo (anche se la tua strada non è quella "del libro"); solo se da lì non si esce più dice di tornare indietro, e fin dove.
     if (won || auto) return; if (PAGES[pi].compito && PAGES[pi].penna) { notaDi('compito-aiuto', "Compito in classe: Giancarlo non può aiutarti."); SFX.no(); return; } const S = top();
-    if (!PRIMO_GIORNO(pi) && restanti() < 1 && !ultimoHint) { note('Hai finito gli aiuti di questo mese.', true, 3500); return; }
+    if (!PRIMO_GIORNO(pi) && restanti() < 1 && !ultimoHint) { note("Aiuti finiti per questo mese. Prova senza.", true, 3500); return; }
     let via = daQui(S), cella, chiave, msg;
     if (lv.finLinea && via) { const pf = perfettaDa(S); if (pf) via = pf; else { let b = stack.length - 2; while (b > 0 && !perfettaDa(stack[b])) b--; cella = stack[Math.max(0, b)].pos; chiave = 'f' + cella; msg = frase("Così non prendi tutto. Torna indietro fino a {a}", {a: name(lv, cella)}); via = null; } }
     if (msg) { /* già deciso: domenica, la linea perfetta da qui non c'è più */ } else if (via) { cella = via[S.path.length]; chiave = 'a' + S.pos + '>' + cella; msg = frase("Da {da} vai in {a}", {da: name(lv, S.pos), a: name(lv, cella)}); }
     else { let b = stack.length - 2; while (b > 0 && !daQui(stack[b])) b--; cella = PAGES[pi].penna ? lv.start : stack[Math.max(0, b)].pos; chiave = 'i' + cella; msg = PAGES[pi].penna ? "Da qui non si esce. Ricomincia." : frase("Da qui non si esce. Torna indietro fino a {a}", {a: name(lv, cella)}); }
-    if (!PRIMO_GIORNO(pi) && chiave !== ultimoHint) { if (restanti() < 1) { notaDi('aiuti-finiti', 'Aiuti finiti per questo mese', true, 3500); SFX.no(); return; } const q = meseDi(pi);
+    if (!PRIMO_GIORNO(pi) && chiave !== ultimoHint) { if (restanti() < 1) { notaDi('aiuti-finiti', "Niente più aiuti questo mese. Prova senza.", true, 3500); SFX.no(); return; } const q = meseDi(pi);
       if ((usati[q] || 0) < AIUTI_MESE()) {
         usati[q] = (usati[q] || 0) + 1;
         store.set(K('gl-aiuti-usati'), usati);
@@ -3777,7 +3777,7 @@ function draw(now) { if (sonnecchia(now)) { requestAnimationFrame(draw); return;
   $('again').addEventListener('click', restart); $('hint').addEventListener('click', hint);
   $('prev').addEventListener('click', () => open(pi - 1)); $('next').addEventListener('click', () => open(pi + 1));
   $('mappaTop').addEventListener('click', () => showMap(PAGES[pi].q, false));   /* Igor 21/11 01:37: la mappa sta nella barra nera, accanto alle impostazioni */
-  $('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bonus) { const w = +b.dataset.bonus, ks = ksMese(w); if (!bonusAperto(ks)) { const serve = Math.ceil(VALUT(ks).length * BONUS_SOGLIA); if (lv && !opz.calmo) matitaParla(null, 'pensa', 3400, testoBonusChiuso(ks)); else note(frase("Arcobalena altri labirinti per sbloccare questo livello bonus: ne servono {servono} su {totale}, ne hai {fatti}.", {servono: serve, totale: ks.length, fatti: arcMese(ks)}), true, 4500); try { SFX.no(); } catch (er) { /* ok */ } return; } avviaFest(w, !!festoni[w], () => showMap(w, true)); return; } if (b.id === 'mapBtn') showMap(PAGES[pi].q, false); else open(+b.dataset.k); });
+  $('dots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bonus) { const w = +b.dataset.bonus, ks = ksMese(w); if (!bonusAperto(ks)) { const serve = Math.ceil(VALUT(ks).length * BONUS_SOGLIA); if (lv && !opz.calmo) matitaParla(null, 'pensa', 3400, testoBonusChiuso(ks)); else note(frase("Per il bonus servono {servono} arcobaleni su {totale}. Ne hai {fatti}.", {servono: serve, totale: ks.length, fatti: arcMese(ks)}), true, 4500); try { SFX.no(); } catch (er) { /* ok */ } return; } avviaFest(w, !!festoni[w], () => showMap(w, true)); return; } if (b.id === 'mapBtn') showMap(PAGES[pi].q, false); else open(+b.dataset.k); });
   $('cardText').addEventListener('click', e => { const b = e.target.closest('#zaino button[data-z]'); if (!b) return; const id = b.dataset.z, k = zainoSc.indexOf(id); if (k >= 0) zainoSc.splice(k, 1); else { if (zainoSc.length >= 2) zainoSc.shift(); zainoSc.push(id); } document.querySelectorAll('#zaino button[data-z]').forEach(x => x.classList.toggle('on', zainoSc.includes(x.dataset.z))); try { SFX.passo(); } catch (x) { /* ok */ } });
   function preparaZaino() {
     if (fest || !zainoSc.length) return;
@@ -3789,7 +3789,7 @@ function draw(now) { if (sonnecchia(now)) { requestAnimationFrame(draw); return;
     const chiave = chiaveZaino();
     if (zainoSalvato(chiave).length ||
         !registraEconomia({[K('gl-scorte')]:nuoveScorte, [chiave]:scelti})) {
-      note('Non sono riuscito a preparare lo zainetto. Gli oggetti sono al sicuro.', true, 4000);
+      note("Lo zainetto è vuoto. Gli oggetti sono al sicuro. Riprova dal cartellino.", true, 4000);
       return;
     }
     scorte = nuoveScorte;
@@ -3897,7 +3897,7 @@ function draw(now) { if (sonnecchia(now)) { requestAnimationFrame(draw); return;
   const COL_V = ['#EFE8D6', '#F4A6B8', '#F7D43B', '#E9A400'];
   function showSum() { annullaReset(); $('help').classList.remove('show'); $('sum').classList.add('show'); disegnaSum(); }
   function listaFogli() {
-    let h = '<p class="leg"><b>' + (opz.difficile ? "Stelle:" : "Fiocchi:") + '</b> ' + testoHTML(opz.difficile ? "Fino a tre. Cancellature, errori e aiuto di Giancarlo possono ridurre il premio. Alcuni fogli hanno regole speciali." : "Fino a tre. Cancellature, errori e aiuto di Giancarlo possono ridurre il premio. Alcuni fogli hanno regole speciali.") + '<br><b>' + "Arcobaleno:" + '</b> ' + testoHTML("Di solito: strada più corta, in tempo, senza errori, cancellature né aiuto di Giancarlo. Per migliorare un foglio finito serve una medaglietta.") + '<br><b>' + "Punti:" + '</b> ' + testoHTML("Un arcobaleno vale 100 punti, tre simboli 60, due 40, uno 20. I compiti valgono doppio. Premi e giochi speciali possono cambiare il punteggio.") + '<br>' + testoHTML("Tocca un foglio per il suo pagellino.") + '</p><p class="leg"><b>' + testoHTML(frase(formaPlurale(totale(), {one: "Totale: {n} punto", other: "Totale: {n} punti"}), {n: totale()})) + '</b></p>', q = null;
+    let h = '<p class="leg"><b>' + (opz.difficile ? "Stelle:" : "Fiocchi:") + '</b> ' + testoHTML(opz.difficile ? "Fino a tre. Cancellature ed errori possono ridurre il premio. Alcuni fogli hanno regole speciali." : "Fino a tre. Cancellature ed errori possono ridurre il premio. Alcuni fogli hanno regole speciali.") + '<br><b>' + "Arcobaleno:" + '</b> ' + testoHTML("Di solito: strada più corta, in tempo, senza errori, cancellature né aiuto di Giancarlo. Per migliorare un foglio finito serve una medaglietta.") + '<br><b>' + "Punti:" + '</b> ' + testoHTML("Un arcobaleno vale 100 punti, tre simboli 60, due 40, uno 20. I compiti valgono doppio. Premi e giochi speciali possono cambiare il punteggio.") + '<br>' + testoHTML("Tocca un foglio per il suo pagellino.") + '</p><p class="leg"><b>' + testoHTML(frase(formaPlurale(totale(), {one: "Totale: {n} punto", other: "Totale: {n} punti"}), {n: totale()})) + '</b></p>', q = null;
     PAGES.forEach((P, k) => { if (P.q !== q) { q = P.q; let tot = 0, n = 0; PAGES.forEach((X, j) => { if (X.q === q && !PRIMO_GIORNO(j)) { tot += Math.min(3, prog[j] || 0); n++; } }); h += '<h3>' + (q ? Mese(q) : 'Palestra') + ' · ' + frase("{conteggio} su {totale}", {conteggio: contaSimb(tot), totale: n * 3}) + '</h3>'; }
       const v = prog[k] || 0; h += '<p class="r' + (k === pi ? ' here' : '') + (diario[k] ? ' dia' : '') + '" data-k="' + k + '"><span>' + (k - firstOf(P) + 1) + '. ' + label(P) + '</span><span class="st">' + simboli(Math.min(3, v), v === 4, 1) + (punti[k] ? ' <i>' + punti[k] + (molt[k] > 1 ? ' · ' + testoHTML(frase("velocità +{n} a fine mese", {n: (molt[k] === 3 ? 100 : 50)})) : '') + (tent[k] ? ' · ' + testoHTML(frase(formaPlurale(tent[k], {one: "{n} tentativo", other: "{n} tentativi"}), {n: tent[k]})) : '') + '</i>' : '') + '</span></p>'; });
     return h; }

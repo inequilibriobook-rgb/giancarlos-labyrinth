@@ -81,7 +81,7 @@
       ' .lingue .scelte button:first-child { grid-column:1 / -1; } .lingue .scelte button[aria-pressed="true"] { background:#2E6A4E; color:#fff; } #lingueInizio { margin-top:10px; } .lingue .scelte button.arriva { background:#FFE36B !important; color:#1B2A4E !important; } .lingue .scelte button.arriva::after { content:" …"; }';
     document.head.appendChild(st); tutto(); appenaCambiata();
     /* i disegni già scaricati restano sul telefono: vedi sw.js */
-    if (veloce && navigator.serviceWorker) window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register(base.replace(/da-capo\/$/, '') + 'sw.js').catch(function () { /* senza, si va come prima */ }); }, 1500); });
+    if (veloce && navigator.serviceWorker) window.addEventListener('load', function () { setTimeout(function () { var prima = !navigator.serviceWorker.controller; navigator.serviceWorker.register(base.replace(/da-capo\/$/, '') + 'sw.js').then(function () { return prima && navigator.serviceWorker.ready; }).then(function (r) { if (r && r.active) setTimeout(function () { r.active.postMessage({ tipo: 'prima', risorse: performance.getEntriesByType('resource').map(function (e) { return e.name; }) }); }, 2500); }).catch(function () { /* senza, si va come prima */ }); }, 1500); });
   });
 })();
 </script>
@@ -5859,7 +5859,7 @@ function note(t, bad, ms, parlante) {
     if (lv.maxTurns >= 0 && S.dir >= 0 && d !== S.dir && S.turns >= lv.maxTurns) return "Tu as déjà fait tous tes virages : maintenant, tout droit";
     if (n === lv.exit && lv.exact > 0 && S.t + 1 !== lv.exact && !S.stars) { const k = S.t + 1, poco = k < lv.exact; passoFinto = { a: S.pos, b: n, k, t0: performance.now() }; return frase("Raté ! Il faut {obiettivo} pas et non {fatti}.", {obiettivo: lv.exact, fatti: k}); }   /* Igor 23/11: l'ultimo passo si fa vedere, poi « sbagliato » e il perché */
     if (tn && tn.k === 'esca') return opz.difficile ? "Cherche la lettre suivante." : frase("La lettre {lettera} n’est pas dans le mot {parola} : on n’y passe pas.", {lettera: escaLettera(n), parola: PAGES[pi].parola});
-    if (tn && tn.k === 'numero' && !S.got[n] && tn.n !== S.next) return PAGES[pi].parola ? (opz.difficile ? "Cherche la lettre suivante." : frase("D’abord la lettre {lettera}.", {lettera: lettereDi(PAGES[pi])[S.next - 1]})) : frase("D’abord le nombre {numero}.", {numero: S.next});
+    if (tn && tn.k === 'numero' && !S.got[n] && tn.n !== S.next) return PAGES[pi].parola && !casa && lettereDi(PAGES[pi])[tn.n - 1] === lettereDi(PAGES[pi])[S.next - 1] ? frase("Ce {lettera} vient après : cherches-en un autre.", {lettera: lettereDi(PAGES[pi])[S.next - 1]}) : PAGES[pi].parola ? (opz.difficile ? "Cherche la lettre suivante." : frase("D’abord la lettre {lettera}.", {lettera: lettereDi(PAGES[pi])[S.next - 1]})) : frase("D’abord le nombre {numero}.", {numero: S.next});
     if (tn && tn.k === 'fossa' && !S.got[n]) return "Voilà la fosse : pousse la trousse dedans";
     if (tn && tn.k === 'cancello' && tn.peso !== undefined && !S.blk[tn.peso]) return "Le portail s’ouvre avec la trousse sur le bouton gris";
     if (tn && tn.k === 'molla') return "Pas de place pour atterrir. Essaie le ressort d’un autre côté.";
@@ -9285,6 +9285,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0)) { requestAnimationFr
     }
   } catch { /* nessun avviso se la sessione non è disponibile */ }
   window.__mus = { BRANI, get scelta() { return sceltaBrano; }, cambia: () => cambiaBrano(), get brano() { return brano && { titolo: brano.fisso ? brano.fisso.id : null, strumento: brano.st.nome, modo: brano.modo, passo: +brano.passo.toFixed(2), pad: brano.pad, bordone: brano.bord, vivace: brano.viva, giri: brano.giri, secondi: Math.round(brano.passo * brano.len * 4 * brano.giri) }; }, salta: () => { if (brano) brano.step = brano.len * 4 * brano.giri; }, umore: u => musUmore(u) };
+  window.__parola = k => PAGES[k].parola ? lettereDi(PAGES[k]) : null;   /* per le prove */
   window.__m51 = { lab: () => cv.getBoundingClientRect().top + by, fascia: () => fasciaSopra(), dice, via: () => parlaVia(true), frasi: () => [['matita', 'spaventata', "Le trou du hérisson ! On ne passe pas par ici : attends qu’il se referme."], ['maestro', 'dito-alzato', "Une seule aide pour le temps par feuille."], ['igor', 'pensa', "D’ici, on ne sort plus. Reviens en arrière."]] };   /* per le prove */
   window.__m = { matitone: uffa => { const S = top(); matitone(cx(S.pos), cy(S.pos), cs * 0.95 * 1.42, uffa); }, get on() { return matitoneOn; } };
   window.__a = { get lista() { return adesivi; }, get coda() { return codaAdes; }, mostra: mostraAdesivo };

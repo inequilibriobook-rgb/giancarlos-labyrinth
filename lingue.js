@@ -77,6 +77,6 @@
       ' .lingue .scelte button:first-child { grid-column:1 / -1; } .lingue .scelte button[aria-pressed="true"] { background:#2E6A4E; color:#fff; } #lingueInizio { margin-top:10px; } .lingue .scelte button.arriva { background:#FFE36B !important; color:#1B2A4E !important; } .lingue .scelte button.arriva::after { content:" …"; }';
     document.head.appendChild(st); tutto(); appenaCambiata();
     /* i disegni già scaricati restano sul telefono: vedi sw.js */
-    if (veloce && navigator.serviceWorker) window.addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register(base.replace(/da-capo\/$/, '') + 'sw.js').catch(function () { /* senza, si va come prima */ }); }, 1500); });
+    if (veloce && navigator.serviceWorker) window.addEventListener('load', function () { setTimeout(function () { var prima = !navigator.serviceWorker.controller; navigator.serviceWorker.register(base.replace(/da-capo\/$/, '') + 'sw.js').then(function () { return prima && navigator.serviceWorker.ready; }).then(function (r) { if (r && r.active) setTimeout(function () { r.active.postMessage({ tipo: 'prima', risorse: performance.getEntriesByType('resource').map(function (e) { return e.name; }) }); }, 2500); }).catch(function () { /* senza, si va come prima */ }); }, 1500); });
   });
 })();

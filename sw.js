@@ -6,13 +6,32 @@ self.addEventListener('install', () => { self.skipWaiting(); });
 /* Senza rete (24/12): la pagina si chiede sempre alla rete, come prima; solo se la rete manca si riapre l'ultima copia vista. */
 const PG = 'labirinto-pagine', PAGINA = /^((en|fr|es|de|zh|settembre)\/|da-capo\/((en|fr|es|de|zh)\/)?)?(index\.html)?$/;
 async function pagina(e, p) {
-  const k = self.location.origin + BASE + p.replace(/index\.html$/, '');
-  try { const r = (await e.preloadResponse) || await fetch(e.request); if (r.ok && !r.redirected) { const copia = r.clone(); e.waitUntil(caches.open(PG).then(c => c.put(k, copia)).catch(() => { /* memoria piena */ })); } return r; }
-  catch (x) { const r = await (await caches.open(PG)).match(k); if (r) return r; throw x; }
+  const k = self.location.origin + BASE + p.replace(/index\.html$/, ''), dallaRete = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' });   /* no-cache: si chiede sempre se c'e' una pagina nuova (GitHub la terrebbe ferma 10 minuti); se e' uguale non si riscarica */
+  /* la copia si mette da parte appena arriva, anche se intanto si e' aperta quella vecchia */
+  e.waitUntil(dallaRete.then(r => { if (r.ok && !r.redirected) { const copia = r.clone(); return caches.open(PG).then(c => c.put(k, copia)); } }).catch(() => { /* senza rete o memoria piena */ }));
+  let copia = null; try { copia = await (await caches.open(PG)).match(k); } catch (x) { /* */ }
+  if (!copia) { /* nessuna copia nostra: rete, e se manca quello che il browser ricorda (per esempio la pagina che rimanda alla lingua giusta) */
+    const ricordo = async () => fetch(e.request.url, { cache: 'force-cache', credentials: 'same-origin' });
+    try { const r = await dallaRete; if (r.status < 500) return r; try { const q = await ricordo(); if (q.ok) return q; } catch (x) { /* */ } return r; } catch (x) { return ricordo(); }
+  }
+  /* 27/12: rete che non risponde entro 6 secondi, o sito fuori servizio (5xx): si apre l'ultima copia */
+  try { const r = await Promise.race([dallaRete, new Promise(f => setTimeout(f, 6000))]); if (r && r.status < 500) return r; } catch (x) { /* senza rete */ }
+  return copia;
 }
+/* 27/12: alla prima visita questo servizio arriva quando la pagina e' gia' aperta: la pagina glielo dice e lui mette da parte pagina e disegni gia' usati */
+self.addEventListener('message', e => {
+  const d = e.data; if (!d || d.tipo !== 'prima' || !e.source || !e.source.url) return;
+  e.waitUntil((async () => {
+    const u = new URL(e.source.url), q = u.pathname.slice(BASE.length); if (u.origin !== self.location.origin || !u.pathname.startsWith(BASE) || !PAGINA.test(q)) return;
+    const k = self.location.origin + BASE + q.replace(/index\.html$/, ''), c = await caches.open(PG);
+    if (!await c.match(k)) { const r = await fetch(k, { cache: 'force-cache' }); if (r.ok && !r.redirected) await c.put(k, r); }
+    const nomi = [...new Set((Array.isArray(d.risorse) ? d.risorse : []).map(x => { try { const v = new URL(x); return v.origin === self.location.origin && v.pathname.startsWith(BASE) ? v.pathname.slice(BASE.length) : ''; } catch (y) { return ''; } }))].filter(p => Object.prototype.hasOwnProperty.call(F, p));
+    await Promise.all(Array.from({ length: 4 }, async () => { while (nomi.length) { const p = nomi.shift(); try { await prendi(p, F[p]); } catch (x) { /* */ } } }));
+  })().catch(() => { /* si riprova alla prossima visita */ }));
+});
 const chiave = (p, h) => self.location.origin + BASE + p + '?' + h;
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  try { if (self.registration.navigationPreload) await self.registration.navigationPreload.enable(); } catch (x) { /* */ }
+  try { if (self.registration.navigationPreload) await self.registration.navigationPreload.disable(); } catch (x) { /* */ }
   await self.clients.claim(); const buone = new Set(Object.keys(F).map(p => chiave(p, F[p]))), c = await caches.open(C);
   for (const r of await c.keys()) if (!buone.has(r.url)) await c.delete(r);
 })()));

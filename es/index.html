@@ -2274,7 +2274,8 @@ const Leggibilita = (() => {
     if (!Array.isArray(P.lettereParola)) P.lettereParola = Array.from(P.parola);
   });
   const lettereDi = P => P.lettereParola || Array.from(P.parola || '');
-  const base = e => e.split(':')[0].replace(/2$/, ''), kinds = P => P.els.map(base).filter(k => k !== 'esche').map(k => k === 'numeri' && P.parola ? 'parola' : k === 'stelle' && P.coord ? 'coord' : k).filter((e, i, a) => a.indexOf(e) === i);
+  const base = e => e.split(':')[0].replace(/2$/, ''), PROMESSE_VUOTE = { p: { 66: ['frecce'], 68: ['frecce'], 75: ['olio'], 248: ['numeri'] }, c: {} },   /* C56: regole senza le loro cose (numero del foglio da zero) */
+    kinds = P => P.els.map(base).filter(k => k !== 'esche').filter(k => { const v = !window.__annunciFalsi && PROMESSE_VUOTE[opz.difficile ? 'c' : 'p'][PAGES.indexOf(P)]; return !(v && v.includes(k)); }).map(k => k === 'numeri' && P.parola ? 'parola' : k === 'stelle' && P.coord ? 'coord' : k).filter((e, i, a) => a.indexOf(e) === i);
   const PRIMI = new Map(), ULTIMI = new Map(); PAGES.forEach((P, i) => { if (!PRIMI.has(P.q)) PRIMI.set(P.q, i); ULTIMI.set(P.q, i); });   /* Claude 22/12, velocità: una volta sola invece di 365 confronti ogni volta */
   const firstOf = P => PRIMI.has(P.q) ? PRIMI.get(P.q) : -1, lastOf = P => ULTIMI.has(P.q) ? ULTIMI.get(P.q) : PAGES.length;
   const vacanze = P => (P.q === 10 && P.day > 15) || P.q > 10;
@@ -5761,7 +5762,7 @@ function finDeduci() { lv.coord = !!(!casa && PAGES[pi] && PAGES[pi].coord && lv
     if (nFio) righeHud.push(caccia ? frase("Barquitos {fatti} de {totale}", {fatti: caccia.i, totale: caccia.ordine.length}) : lv.coord && Object.keys(barcheT).length ? frase("Barquitos {fatti} de {totale}", {fatti: fioCells.filter(c => S.got[c]).length, totale: nFio}) : lv.coord ? frase("Pasa por {caselle}", {caselle: fioCells.slice().sort((a, b) => a % lv.W - b % lv.W || a - b).map(nomeCasa).join(' · ')}) : frase("{oggetti} {fatti} de {totale}", {oggetti: fioNome, fatti: fioCells.filter(c => S.got[c]).length, totale: nFio}));
     if (nNum) righeHud.push(P.parola ? lettereDi(P).map((ch, i) => i < S.next - 1 ? ch : '_').join(' ') : frase("Números {fatti} de {totale}", {fatti: S.next - 1, totale: nNum}));
     if (lv.capZaino) righeHud.push(frase("Pupitre {fatti} de {totale}", {fatti: Math.max(0, fioCellsLibri() - (S.stars - (nFio ? nFio - fioCells.filter(c => S.got[c]).length : 0))), totale: fioCellsLibri()}), frase("Mochila {n}", {n: S.zaino}));
-    if (lv.farf) righeHud.push(frase("Mariposas {fatti} de {totale}", {fatti: lv.farf.filter((f, j) => (S.farf >> j) & 1).length, totale: lv.farf.length}));
+    if (lv.farf && lv.farf.length) righeHud.push(frase("Mariposas {fatti} de {totale}", {fatti: lv.farf.filter((f, j) => (S.farf >> j) & 1).length, totale: lv.farf.length}));
     if (lv.exactTurns >= 0) righeHud.push(frase("Giros {fatte} de {totale}", {fatte: S.turns, totale: lv.exactTurns}));
     if (lv.maxRun) righeHud.push(frase("Recto {fatti} de {totale}", {fatti: Math.min(S.run, lv.maxRun), totale: lv.maxRun}));
     if (fcH) { righeHud.push(frase("Premios {fatti} de {totale}", {fatti: fcH.premi, totale: fcH.n})); if (fcH.pen) righeHud.push(frase("Castigos {n}", {n: fcH.pen})); }

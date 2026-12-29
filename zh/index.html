@@ -189,8 +189,8 @@
   .bau.testo { width:auto !important; font:400 20px/1 "Chewy","Marker Felt",cursive; color:#355C8C; background:#FFFDF4; border:2.5px solid #16161D; border-radius:14px; padding:4px 9px 3px; }
   @keyframes bau { 0% { transform:translate(-50%,-60%) scale(.3) rotate(-12deg); opacity:0; } 18% { transform:translate(-50%,-100%) scale(1.15) rotate(6deg); opacity:1; } 30% { transform:translate(-50%,-100%) scale(1) rotate(-4deg); } 80% { opacity:1; } 100% { transform:translate(-50%,-130%) scale(1) rotate(0); opacity:0; } }
   img.catIc { width:20px; height:20px; vertical-align:-4px; margin-right:3px; }
-  .app-android #help .row.buffi { grid-template-columns:repeat(3,1fr); }
-  .app-android .apriDona, .app-android #dona { display:none !important; }
+  .senza-sostegno #help .row.buffi { grid-template-columns:repeat(3,1fr); }
+  .senza-sostegno .apriDona, .senza-sostegno #dona { display:none !important; }
   #card .card { display:flex; flex-direction:column; overflow:hidden; }
   #cardRead { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom; scrollbar-width:thin; scrollbar-color:#A89D87 transparent; }
   #cardRead::-webkit-scrollbar { width:6px; }
@@ -571,7 +571,7 @@
   #note { bottom:max(74px, calc(var(--barra, 74px) / var(--z, 1))); }
   #ades.mirare { position:fixed; inset:0; }
   #ades.mirare #adesImg { width:min(86vw, 62vh, 760px); height:min(86vw, 62vh, 760px); }
-  #privacy { z-index:60; } #introAvv { display:block; width:100%; max-width:100%; white-space:normal; margin:2px auto 0; min-height:44px; padding:4px 8px; background:none; border:0; box-shadow:none; font-size:15px; line-height:1.2; color:#1F3557; text-decoration:underline; } #introAvv[hidden] { display:none; } @media (max-height:600px) { #intro #introFace { width:104px; height:104px; } #intro #introFace img { max-width:100%; max-height:100%; object-fit:contain; } }
+  #privacy { z-index:60; } :is(#introAvv,#introLic) { display:block; text-wrap:balance; width:100%; max-width:100%; white-space:normal; margin:2px auto 0; min-height:44px; padding:4px 8px; background:none; border:0; box-shadow:none; font-size:15px; line-height:1.2; color:#1F3557; text-decoration:underline; } :is(#introAvv,#introLic)[hidden] { display:none; } @media (max-height:600px) { #intro #introFace { width:104px; height:104px; } #intro #introFace img { max-width:100%; max-height:100%; object-fit:contain; } }
   #modo { position:relative; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation; box-shadow:0 2px 0 #7C8F84, 0 0 0 1px rgba(40,50,60,.28); } #modo.cerv { box-shadow:0 2px 0 #A9788A, 0 0 0 1px rgba(40,50,60,.28); }
   #modo::after { content:''; position:absolute; inset:-11px -5px -11px -8px; } #modo:active { transform:translateY(2px); box-shadow:0 0 0 1px rgba(40,50,60,.35); } #modo:focus-visible { outline:3px solid #FFD54A; outline-offset:2px; }
   #modo.cambiato { animation:modoSalta .45s ease-out; } @keyframes modoSalta { 0% { transform:scale(1); } 40% { transform:scale(1.22) rotate(-3deg); } 100% { transform:scale(1); } } html.calmo #modo.cambiato { animation:none; }
@@ -1036,7 +1036,7 @@ html body #help .card > .row.buffi button, html body #help .card > .row.buffi bu
 html body #helpList p, html body #sumList p, html body #pglBody p.r { line-height:1.3; }
 html body #cart .scaffBar .sn, html body #cartSoldi .listino, html body #impList p, html body #impList p.spiega, html body #pagellino .consP { font-size:var(--fN); line-height:1.3; }
 html body #intro #introFace { flex:none; width:var(--stk); height:var(--stk); margin:0 auto var(--gap); } html body #intro #introName { font-size:var(--fH); line-height:1.25; margin:0 0 var(--gap); } html body #intro #introText { font-size:20px; line-height:1.3; margin:0; }
-html body #intro #introConta { font-size:var(--fN); margin-top:var(--gap); } html body #intro #introAvv { font-size:var(--fN); margin-top:4px; }
+html body #intro #introConta { font-size:var(--fN); margin-top:var(--gap); } html body #intro :is(#introAvv,#introLic) { font-size:var(--fN); margin-top:4px; }
 html body #intro .card > .row button { flex:1 1 0; }
 html body #sum .card > .row button { font-size:16px; } html body #cartSoldi span, html body #pagellino .pglPerche { font-size:var(--fN) !important; line-height:1.3; }
 html body #sum #sumTabs button { font-size:var(--fN) !important; }
@@ -1581,10 +1581,10 @@ html body #pers { z-index:9; }
 #mid { margin-top:-4px; margin-bottom:-4px; }
 </style>
 <style id="lingua">
-@font-face { font-family:"Mali"; font-style:normal; font-weight:500; font-display:block; src:url(../caratteri/54c32579b0.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
-@font-face { font-family:"Mali"; font-style:normal; font-weight:700; font-display:block; src:url(../caratteri/54c32579b0.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
-@font-face { font-family:"Chewy"; font-style:normal; font-weight:400; font-display:block; src:url(../caratteri/54c32579b0.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
-@font-face { font-family:"Baloo 2"; font-style:normal; font-weight:700; font-display:block; src:url(../caratteri/54c32579b0.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Mali"; font-style:normal; font-weight:500; font-display:block; src:url(../caratteri/cf2cd9fb91.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Mali"; font-style:normal; font-weight:700; font-display:block; src:url(../caratteri/cf2cd9fb91.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Chewy"; font-style:normal; font-weight:400; font-display:block; src:url(../caratteri/cf2cd9fb91.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
+@font-face { font-family:"Baloo 2"; font-style:normal; font-weight:700; font-display:block; src:url(../caratteri/cf2cd9fb91.woff2) format("woff2"); unicode-range:U+2014,U+2018-201D,U+2026,U+2E80-9FFF,U+F900-FAFF,U+FE30-FFEF; }
 body, body * { hyphenate-limit-chars:10 4 4; }
 body, body * { word-break:normal; line-break:strict; }
 .pw, .sbil .sbW { display:inline !important; white-space:normal !important; }
@@ -2194,9 +2194,13 @@ const Leggibilita = (() => {
   }
   const scriviPt = v => { document.getElementById('pt').innerHTML = String(v).padStart(6, '0').split('').map((c, i) => '<i style="--r:' + [-5, 4, -3, 6, -4, 3][i % 6] + 'deg;--y:' + [0, -1.5, 1, -0.5, 1.5, -1][i % 6] + 'px">' + c + '</i>').join(''); };
   const APP_ANDROID = location.origin === 'https://appassets.androidplatform.net';
+  /* nell'app il sostegno passa dal guscio, che apre un indirizzo solo e fisso; senza quel ponte il tasto non c'e' */
+  const PUO_SOSTENERE = !APP_ANDROID || !!(window.GiancarloSostegno && window.GiancarloSostegno.apri);
   if (APP_ANDROID) {
     document.documentElement.classList.add('app-android');
-    document.querySelector('#help .apriDona')?.remove();
+    const b = document.querySelector('#help .apriDona');
+    if (!PUO_SOSTENERE) { document.documentElement.classList.add('senza-sostegno'); if (b) b.remove(); }
+    else { if (b) { b.lastChild.textContent = "♥ 支持游戏".replace('♥ ', ''); document.documentElement.classList.add('con-sostegno'); } document.getElementById('dona').setAttribute('aria-label', "支持"); document.getElementById('donaVai').textContent = "♥ 支持游戏"; }
   }
   const U = n => (window.__IMG && window.__IMG[n]) || '../img/' + n + '.png'; // nella versione a un solo file i disegni stanno dentro la pagina
   const $ = id => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d');
@@ -2372,7 +2376,7 @@ const Leggibilita = (() => {
     bidello: "别走进校工的黄色区域。", soldatini: "你走一步，玩具兵也走一格。等格子空了再走，或者用尖铅笔。", orario: "带时钟的门，走到上面写的那一步就开。", timer: "绿按钮只让栅栏打开几步。", conto: "按门的要求拿小花。", temperino: "用卷笔刀把笔尖削尖。",
     domanda: "经过正确的数字：大门就开。", girandola: "从风车出来要右转。", appassisce: "趁小花没枯萎，快去摘。", evidenziatore: "黄条要一口气走完。", spilli: "大头针一种颜色一种颜色地拿。", graffette: "回形针：要么都走，要么都不走。", zaino: "把所有书送到课桌。书包里最多放两本。", cane: "离小狗远远的：它一叫，彩虹就没了。", pericoli: "小狗后面有麻烦：洞、油、坑。", calamita: "小心：磁铁会把你吸过去。", battaglia: "让所有数字都变绿。", coord: "找到纸船，再走过它们藏身的格子。", sboccia: "等花苞开了再摘。", curveesatte: "走出去时，转弯次数要和上面写的一样。", farfalla: "抓住蝴蝶。", righello: "最多连续直走两步。", separa: "用线把猫和老鼠隔开。", nastro: "传送带把你往前送一格。", scivolo: "绿洞带你去绿圈。", ponte: "在桥上直走：线在那里交叉。", finestre: "出去的路上要经过奖品，别碰惩罚。", parola: "按顺序经过这些字。" };
   // le parole da scrivere (variante dei numeri): in modalità Cervellone si vede solo l'indizio
-  const DEFIN = { "parola.a1.g070": "一只会喵喵叫的花猫。", "parola.a1.g077": "过生日时吃的甜点。", APE: "会酿蜜。", UVA: "它能变成葡萄酒。", BLU: "大海的颜色。", "parola.a1.g028": "汪汪叫，帮家里看门。", "parola.a1.g063": "夜里挂在天上，像个圆盘。", MELA: "红色或绿色的水果。", SOLE: "白天挂在天上。", NAVE: "在海上航行。", PANE: "在面包店买。", RANA: "呱呱叫。", NIDO: "小鸟的家。", BANCO: "上学时你坐在那里。", LIBRO: "用来读的。", FIORE: "春天开放。", ZAINO: "你把它背在背上。", TRENO: "在铁轨上跑。", PIUMA: "它轻极了。", SCUOLA: "你每天早上都去那里。", "parola.a1.g084": "秋天变黄，风一吹就从树上飘下来。", "parola.a1.g091": "软软的，吸水后能擦黑板。", MAESTRO: "站在讲台上。", CESTINO: "废纸扔在里面。", QUADERNI: "里面有横线或格子。", "parola.a1.g133": "用来画彩色的线，要削尖。", "parola.a1.g161": "狂欢节时戴在脸上，颜色很多。", "parola.a1.g189": "意大利妇女节送的黄色小花球。", "parola.a1.g217": "复活节吃的甜点，像一只鸽子。", "parola.a1.g245": "红色的小果子，常常成双。", "parola.a1.g273": "学期末发的单子，上面有成绩。", "parola.a1.g301": "夏天放假，天天玩得开心。", "parola.a1.g329": "草莓味的冷甜点，太阳一晒就化。", "parola.a1.g357": "阳光下，海边一片金色的沙子。" };
+  const DEFIN = { "parola.a1.g070": "一只会喵喵叫的花猫。", "parola.a1.g077": "过生日时吃的甜点。", APE: "会酿蜜。", UVA: "它一串一串地长在藤上。", BLU: "大海的颜色。", "parola.a1.g028": "汪汪叫，帮家里看门。", "parola.a1.g063": "夜里挂在天上，像个圆盘。", MELA: "红色或绿色的水果。", SOLE: "白天挂在天上。", NAVE: "在海上航行。", PANE: "在面包店买。", RANA: "呱呱叫。", NIDO: "小鸟的家。", BANCO: "上学时你坐在那里。", LIBRO: "用来读的。", FIORE: "春天开放。", ZAINO: "你把它背在背上。", TRENO: "在铁轨上跑。", PIUMA: "它轻极了。", SCUOLA: "你每天早上都去那里。", "parola.a1.g084": "秋天变黄，风一吹就从树上飘下来。", "parola.a1.g091": "软软的，吸水后能擦黑板。", MAESTRO: "站在讲台上。", CESTINO: "废纸扔在里面。", QUADERNI: "里面有横线或格子。", "parola.a1.g133": "用来画彩色的线，要削尖。", "parola.a1.g161": "狂欢节时戴在脸上，颜色很多。", "parola.a1.g189": "意大利妇女节送的黄色小花球。", "parola.a1.g217": "复活节吃的甜点，像一只鸽子。", "parola.a1.g245": "红色的小果子，常常成双。", "parola.a1.g273": "学期末发的单子，上面有成绩。", "parola.a1.g301": "夏天放假，天天玩得开心。", "parola.a1.g329": "草莓味的冷甜点，太阳一晒就化。", "parola.a1.g357": "阳光下，海边一片金色的沙子。" };
   const faiDi = (k, P) => k === 'parola' ? (opz.difficile ? frase("拼出这句话。线索：“{indizio}”", {indizio: DEFIN[P.parolaId || P.parola] || ''}) : frase("拼出“{parola}”：按顺序经过这些字。", {parola: P.parola})) + (P.els.some(e => /^esche/.test(e)) ? " 小心：有些字是多出来的，不在这句话里。" : '') : FAI[k], numTxt = t => PAGES[pi].parola ? lettereDi(PAGES[pi])[t.n - 1] : String(t.n);
   // adesivi di Codex usati sul foglio; se un'immagine non si carica resta il disegno provvisorio
 
@@ -3803,7 +3807,7 @@ const Leggibilita = (() => {
     const voceAttiva = impList.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     const riga = (k, ic, nome, val, cls) => '<button class="riga ' + cls + '" data-k="' + k + '" type="button"><span class="ic">' + ic + '</span><span>' + nome + '</span><b>' + val + '</b></button>', sn = v => v ? "开" : "关", of = v => v ? '' : 'off';
     const VOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5c1.6 2 1.6 5 0 7M19 6c3 3.4 3 8.600 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'.replace('8.600 12', '8.6 0 12');
-    $('impList').innerHTML = (APP_ANDROID ? '' : "<button class=\"donaB apriDona\" type=\"button\">♥ 帮帮 Igor 和 Giancarlo</button>") + "<h3>声音</h3>" + riga('musica', $('nota').innerHTML, "音乐", sn(musica), of(musica)) + riga('brano', '♫', "曲子", testoHTML(nomeBrano()), 'multi') + '<p class="spiega">' + "点一下就换。惊喜：每次都是不同的音乐。轮流播放：十首曲子，一首接一首。" + '</p>' + riga('fx', $('fx').innerHTML, "音效", sn(suono), of(suono)) + riga('vol', VOL, "音量", ["小", "中", "大"][opz.vol], 'multi') + (navigator.vibrate ? riga('vibra', '≋', "振动", sn(opz.vibra), of(opz.vibra)) : '') +
+    $('impList').innerHTML = (APP_ANDROID ? (PUO_SOSTENERE ? '<button class="donaB apriDona" type="button">' + "♥ 支持游戏" + '</button>' : '') : "<button class=\"donaB apriDona\" type=\"button\">♥ 帮帮 Igor 和 Giancarlo</button>") + "<h3>声音</h3>" + riga('musica', $('nota').innerHTML, "音乐", sn(musica), of(musica)) + riga('brano', '♫', "曲子", testoHTML(nomeBrano()), 'multi') + '<p class="spiega">' + "点一下就换。惊喜：每次都是不同的音乐。轮流播放：十首曲子，一首接一首。" + '</p>' + riga('fx', $('fx').innerHTML, "音效", sn(suono), of(suono)) + riga('vol', VOL, "音量", ["小", "中", "大"][opz.vol], 'multi') + (navigator.vibrate ? riga('vibra', '≋', "振动", sn(opz.vibra), of(opz.vibra)) : '') +
       "<h3>游戏</h3>" + riga('difficile', opz.difficile ? "学" : "菜", "模式", opz.difficile ? "学霸" : "菜鸟", 'multi') + '<p class="spiega">' + (opz.difficile ? "学霸：迷宫更难，Giancarlo 每月给 5 次提示，得分和里拉都更多。" : "菜鸟：迷宫更简单，Giancarlo 每月给 10 次提示。") + '</p>' +
       "<h3>画面</h3>" + riga('notte', opz.notte ? '☾' : '☀', "光线", opz.notte ? "夜晚" : "白天", 'multi') + riga('calmo', '★', "动画", opz.calmo ? "少" : "多", 'multi') +
       "<h3>文字</h3>" + riga('testo', 'Aa', "字号", ["小", "中", "大"][opz.testo], 'multi') +
@@ -7534,7 +7538,7 @@ function note(t, bad, ms, parlante) {
         (w === q ? sfidaArcobaleno(q) : '') +
         (w && ks.length >= nd ? bonusTile(w, ks) : '') + (w && ks.length < nd ? '<p class="arr">' + testoHTML(frase("{mese}的其他日子马上就来。", {mese: complementoMese(w)})) + '</p>' : '') +
         (v ? '<button class="pagB" data-q="' + w + '" type="button">' + testoHTML(frase("★ 本月得分：{n}", {n: bonusMese(w).fogli + bonusMese(w).extra})) + '</button>' : '') + (v ? '<div class="mv' + (festa && w === q ? ' pop' : '') + '"><img src="' + U('' + v[1] + '') + "\" alt=\"\"><p><b>老师：</b><br>“" + v[0] + '”</p></div>' : '') + '</section>'; });
-    $('mapMesi').innerHTML = (APP_ANDROID ? '' : "<button type=\"button\" class=\"donaB apriDona\">♥ 捐助</button>") + (ALTRO_ANNO ? '<button type="button" class="annoB" data-vai="' + ALTRO_ANNO[0] + '">' + ALTRO_ANNO[1] + '</button>' : '') +
+    $('mapMesi').innerHTML = (APP_ANDROID ? (PUO_SOSTENERE ? '<button class="donaB apriDona" type="button">' + "♥ 支持游戏" + '</button>' : '') : "<button type=\"button\" class=\"donaB apriDona\">♥ 捐助</button>") + (ALTRO_ANNO ? '<button type="button" class="annoB" data-vai="' + ALTRO_ANNO[0] + '">' + ALTRO_ANNO[1] + '</button>' : '') +
       (EDIZIONE_PRIMO_ANNO && prog[PAGES.length - 1] ? "<button type=\"button\" class=\"annoB\" id=\"rivediFinale\">大结局</button>" : '') + qs.map(w => '<button type="button" data-q="' + w + '"' + (w === PAGES[pi].q ? ' class="qui"' : '') + '>' + (w ? MESI_BREVI[w - 1] : 'palestra') + '</button>').join('');
     if (festa || showMap.ultimo !== h) { $('mapList').innerHTML = h; showMap.ultimo = festa ? null : h; }   /* Claude 19/12, velocità: stesso calendario, niente ricostruzione */
     $('mapNext').style.display = festa && pi < PAGES.length - 1 ? '' : 'none'; $('win').classList.remove('show'); costrGiocoTasto(); megaTasto(); $('map').classList.add('show');
@@ -8985,7 +8989,7 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0)) { requestAnimationFr
     an.onfinish = () => { d.remove(); m.om.remove(); matitoneOn = false; matVia = null; }; }
   document.addEventListener('pointerdown', () => { if (matVia) matitoneTorna(); }, true); document.addEventListener('keydown', () => { if (matVia) matitoneTorna(); }, true);
   function story(k) { const prima = si; si = k; const T = copione; if (k >= T.length) { const era = T === STORY && $('intro').classList.contains('show') && prima === T.length - 1 && k === T.length; /* i personaggi si vedono solo se hai letto la storia fino in fondo, non se la salti */ $('intro').classList.remove('show'); if (T === STORY) store.set('gl-intro-vista', true); copione = STORY; if (era) mostraPers(); return; }
-    const s = T[k]; $('introFace').innerHTML = '<img src="' + U('' + s[3] + '') + '" alt="">'; $('introFace').className = s[0]; $('introFace').firstChild.onerror = () => { $('introFace').innerHTML = FACE[s[0]]; $('introFace').classList.add('prov'); }; $('introName').textContent = s[1]; if (chiPrima !== s[0]) { const f = $('introFace'); f.classList.remove('entra'); void f.offsetWidth; f.classList.add('entra'); const nm = $('introName'); nm.classList.remove('entra'); void nm.offsetWidth; nm.classList.add('entra'); } chiPrima = s[0]; scrivi($('introText'), '“' + s[2] + '”'); $('introNext').textContent = k === T.length - 1 ? (T === STORY ? "我来帮你！" : "开始玩！") : "下一步"; if ($('introAvv')) $('introAvv').hidden = !(T === STORY && k === 0); $('introConta').textContent = frase("{n}/{totale}", {n: k + 1, totale: T.length}); $('intro').classList.add('show'); }
+    const s = T[k]; $('introFace').innerHTML = '<img src="' + U('' + s[3] + '') + '" alt="">'; $('introFace').className = s[0]; $('introFace').firstChild.onerror = () => { $('introFace').innerHTML = FACE[s[0]]; $('introFace').classList.add('prov'); }; $('introName').textContent = s[1]; if (chiPrima !== s[0]) { const f = $('introFace'); f.classList.remove('entra'); void f.offsetWidth; f.classList.add('entra'); const nm = $('introName'); nm.classList.remove('entra'); void nm.offsetWidth; nm.classList.add('entra'); } chiPrima = s[0]; scrivi($('introText'), '“' + s[2] + '”'); $('introNext').textContent = k === T.length - 1 ? (T === STORY ? "我来帮你！" : "开始玩！") : "下一步"; if ($('introAvv')) $('introAvv').hidden = $('introLic').hidden = !(T === STORY && k === 0); $('introConta').textContent = frase("{n}/{totale}", {n: k + 1, totale: T.length}); $('intro').classList.add('show'); }
   $('introNext').addEventListener('click', () => { if (scriveT) { scriviTutto($('introText')); return; } /* primo tocco: la frase si completa; secondo tocco: avanti */ story(si + 1); }); $('introSkip').addEventListener('click', () => story(copione.length));
   /* RIEPILOGO con le linguette: foglio per foglio, settimana, mese, anno. I grafici li disegna il codice (Igor 11:22), a mano, stile cartone */
   let vistaSum = 'fogli', sumSett = -1, sumMese = -1;
@@ -9393,8 +9397,8 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0)) { requestAnimationFr
   }
   // DONAZIONE (Igor 19:50): il tasto sta in più punti (Impostazioni, Istruzioni, Calendario). Il link alla pagina PayPal di Igor va messo qui quando c'è.
   const LINK_DONA = 'https://paypal.me/IgorDeg';   /* trovato nell'app Odissea e controllato su PayPal il 20/11: “Igor De Guglielmo, @IgorDeg” */
-  document.addEventListener('click', e => { if (!APP_ANDROID && e.target.closest('.apriDona')) { $('donaTxt').innerHTML = "游戏现在免费，以后也免费。喜欢吗？你的捐助能帮我们做新迷宫。<br><a href=\"" + LINK_DONA + '" target="_blank" rel="noopener">paypal.me/IgorDeg</a>'; $('dona').classList.add('show'); } });
-  $('donaVai').addEventListener('click', () => { if (LINK_DONA) { let w = null; try { w = window.open(LINK_DONA, '_blank'); if (w) w.opener = null; } catch (e) { /* bloccato */ } if (!w) $('donaTxt').innerHTML = "点这里捐助：<br><a href=\"" + LINK_DONA + '" target="_blank" rel="noopener">paypal.me/IgorDeg</a>'; }   /* con "noopener" window.open risponde sempre null: per questo niente "noopener" e opener tolto a mano */ else $('donaTxt').textContent = "很快就能在这里捐助。谢谢！"; }); $('donaClose').addEventListener('click', () => $('dona').classList.remove('show'));
+  document.addEventListener('click', e => { if (e.target.closest('.apriDona')) { if (!PUO_SOSTENERE) return; if (APP_ANDROID) $('donaTxt').textContent = "游戏免费，以后也免费。喜欢的话，可以支持制作者。完全自愿，不会解锁任何内容。PayPal 会在浏览器里打开。"; else $('donaTxt').innerHTML = "游戏现在免费，以后也免费。喜欢吗？你的捐助能帮我们做新迷宫。<br><a href=\"" + LINK_DONA + '" target="_blank" rel="noopener">paypal.me/IgorDeg</a>'; $('dona').classList.add('show'); } });
+  $('donaVai').addEventListener('click', () => { if (APP_ANDROID) { let fatto = false; try { fatto = window.GiancarloSostegno.apri() !== false; } catch (e) { /* niente browser */ } if (!fatto) $('donaTxt').textContent = "无法打开浏览器。地址是 paypal.me/IgorDeg"; return; } if (LINK_DONA) { let w = null; try { w = window.open(LINK_DONA, '_blank'); if (w) w.opener = null; } catch (e) { /* bloccato */ } if (!w) $('donaTxt').innerHTML = "点这里捐助：<br><a href=\"" + LINK_DONA + '" target="_blank" rel="noopener">paypal.me/IgorDeg</a>'; }   /* con "noopener" window.open risponde sempre null: per questo niente "noopener" e opener tolto a mano */ else $('donaTxt').textContent = "很快就能在这里捐助。谢谢！"; }); $('donaClose').addEventListener('click', () => $('dona').classList.remove('show'));
   const privacy = document.createElement('div');
   privacy.id = 'privacy';
   privacy.className = 'veil dark';
@@ -9403,17 +9407,17 @@ function draw(now) { if (!(cs > 0) || !(W > 0) || !(H > 0)) { requestAnimationFr
   const CONTATTO = 'labirintogiancarlo@igordeguglielmo.it';   /* indirizzo per le domande sulla privacy: scelto da Igor il 23/12 */
   privacy.innerHTML = "<div class=\"card\"><h2 id=\"privacyTitolo\">隐私</h2>" + "<div id=\"privacyTesto\" role=\"region\" aria-label=\"隐私说明和游戏数据\" tabindex=\"0\">" +
     '<div data-pagina="privacy">' +
-      (EDIZIONE_PRIMO_ANNO && !window.__DA_CAPO
+       '<p>' + "本游戏不收集也不发送个人信息。不要求姓名、邮箱或注册。没有广告，也不跟踪你的行为。" + '</p>' + (window.__DA_CAPO ? '<p>' + "这个版本的进度是临时的：刷新页面、切换语言或关闭页面后，都会从头开始。不需要清除浏览器数据。" + '</p>' : '<p>' + "游戏把你的进度、成绩单、得分、虚拟里拉、贴纸、物品和设置保存在设备上。" + '</p>') + (EDIZIONE_PRIMO_ANNO && !window.__DA_CAPO
         ? '<p id="privacyCopia">' + testoHTML("选择“保存副本”后，游戏会生成一个包含进度和设置的文件。请妥善保管。分享文件后，收到的人可以查看游戏数据。要清除副本，还需在保存位置删除这个文件。") + '</p>'
-        : '') +
- '<p>' + "本游戏不收集也不发送个人信息。不要求姓名、邮箱或注册。没有广告，也不跟踪你的行为。" + '</p>' + (window.__DA_CAPO ? '<p>' + "这个版本的进度是临时的：刷新页面、切换语言或关闭页面后，都会从头开始。不需要清除浏览器数据。" + '</p>' : '<p>' + "游戏把你的进度、成绩单、得分、虚拟里拉、贴纸、物品和设置保存在设备上。" + '</p>') + "<p>里拉靠玩游戏赚，在文具店里花。</p>" + (APP_ANDROID ? '<p>' + "本应用不连接互联网。游戏数据只保存在你的设备上。" + '</p>' : '<p>' + "游戏数据只保存在你的浏览器里。网站由 GitHub 托管，出于安全原因，GitHub 可能会记录 IP 地址等技术数据。点按捐助按钮会打开 PayPal，PayPal 有自己的规则。" + '</p>') + (window.__DA_CAPO ? '' : "<p>想清空进度，请回到游戏的“设置”，打开“得分记录”，选“从头开始”。游戏问你时再确认。</p>" + (APP_ANDROID ? "<p>想删除安卓上的所有游戏数据，请在手机设置里找到 Giancarlo’s Labyrinth。打开存储部分，选择清除应用数据。</p>" : '<p>' + "要删除全部游戏数据，请打开浏览器设置，删除本网站的数据。" + '</p>')) + (CONTATTO ? '<p>' + frase("数据负责人是 Igor De Guglielmo。有隐私问题请写信到 {email}。", {email: CONTATTO}) + '</p>' : '') + '</div>' +
+        : '') + "<p>里拉靠玩游戏赚，在文具店里花。</p>" + (APP_ANDROID ? '<p>' + "本应用不连接互联网。游戏数据只保存在你的设备上。" + '</p>' + (PUO_SOSTENERE ? '<p>' + "点按“支持游戏”会在浏览器里打开 PayPal，PayPal 有自己的规则。" + '</p>' : '') : '<p>' + "游戏数据只保存在你的浏览器里。网站由 GitHub 托管，出于安全原因，GitHub 可能会记录 IP 地址等技术数据。点按捐助按钮会打开 PayPal，PayPal 有自己的规则。" + '</p>') + (window.__DA_CAPO ? '' : "<p>想清空进度，请回到游戏的“设置”，打开“得分记录”，选“从头开始”。游戏问你时再确认。</p>" + (APP_ANDROID ? "<p>想删除安卓上的所有游戏数据，请在手机设置里找到 Giancarlo’s Labyrinth。打开存储部分，选择清除应用数据。</p>" : '<p>' + "要删除全部游戏数据，请打开浏览器设置，删除本网站的数据。" + '</p>')) + (CONTATTO ? '<p>' + frase("数据负责人是 Igor De Guglielmo。有隐私问题请写信到 {email}。", {email: CONTATTO}) + '</p>' : '') + '</div>' +
     '<div data-pagina="avvertenze">' + '<p>' + "极少数人在看到闪烁的光或活动的画面时可能会癫痫发作，即使以前从未发生过。" + '</p>' + '<p>' + "如果你或家人曾经癫痫发作，请在玩之前先问医生。" + '</p>' + '<p>' + "可能出现的症状有：头晕、视力异常、眼睛或肌肉抽动、迷失方向、失去意识、不自主的动作或抽搐。如有上述症状，请立即停止游戏并就医。" + '</p>' + '<p>' + "请在明亮的房间里玩，让屏幕离眼睛远一点。累了就不要玩。每玩一小时休息十五分钟。" + '</p>' + '<p>' + "想让画面动得少一些，请在设置中将“动画”设为“少”。" + '</p>' + '</div>' +
     '<div data-pagina="licenza">' + '<p>' + "本游戏免费。你可以在自己的设备上玩，不得用于营利。" + '</p>' + '<p>' + "名称、文字、图画、人物和音乐的权利均予保留。未经许可，不得出售、修改或重新发布。" + '</p>' + '<p>' + "本游戏由个人出于爱好按现状提供。没有客服，也不承诺更新。" + '</p>' + '<p>' + "本作品取材于作者的童年回忆，自由改编。人物、地点、对话和情节均经过艺术加工。" + '</p>' + '<p>' + "在法律允许的范围内，作者对使用游戏造成的损害或进度丢失不承担责任。法律规定不能排除的权利仍然有效。" + '</p>' + '<p>' + "字体归各自的作者所有。Schoolbell、Permanent Marker 和 Chewy 使用 Apache 2.0 许可证。Mali、Baloo 2 和 ZCOOL KuaiLe 使用 SIL Open Font 1.1 许可证。" + '</p>' + '</div>' + "</div><div class=\"row\"><button id=\"privacyChiudi\" type=\"button\">关闭</button></div></div>";
   const INFO = { privacy: '', avvertenze: "注意事项", licenza: "使用许可" };
   function apriInfo(quale) { const h = privacy.querySelector('#privacyTitolo'), t = privacy.querySelector('#privacyTesto'); INFO.privacy = INFO.privacy || h.textContent; h.textContent = INFO[quale]; t.setAttribute('aria-label', INFO[quale]);
     privacy.querySelectorAll('[data-pagina]').forEach(x => { x.hidden = x.dataset.pagina !== quale; }); privacy.classList.add('show'); t.scrollTop = 0; }
   /* al primo avvio, sotto la prima vignetta: chi è sensibile alle luci trova subito le avvertenze */
-  { const b = document.createElement('button'); b.type = 'button'; b.id = 'introAvv'; b.textContent = "给对光敏感者的注意事项"; b.addEventListener('click', () => apriInfo('avvertenze')); $('introConta').after(b); b.hidden = !(copione === STORY && si === 0); }
+  { const b = document.createElement('button'); b.type = 'button'; b.id = 'introAvv'; b.textContent = "给对光敏感者的注意事项"; b.addEventListener('click', () => apriInfo('avvertenze')); $('introConta').after(b); b.hidden = !(copione === STORY && si === 0);
+    const l = document.createElement('button'); l.type = 'button'; l.id = 'introLic'; l.textContent = "开始游戏即表示你接受许可"; l.addEventListener('click', () => apriInfo('licenza')); b.after(l); l.hidden = b.hidden; }
   $('wrap').append(privacy);
   $('privacyChiudi').addEventListener('click', () => privacy.classList.remove('show'));
   $('persClose').addEventListener('click', () => $('pers').classList.remove('show'));
